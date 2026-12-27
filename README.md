@@ -1,2 +1,100 @@
 # jgarrett.pro
-Jonathan Garrett's personal site at jgarrett.pro
+
+John Garrett's personal site. It is a static site intended for GitHub Pages at [jgarrett.pro](https://jgarrett.pro).
+
+There is no backend. Page content lives in JSON files under `data/`. Adding a role, project, or book means editing the matching file.
+
+## Pages
+
+- **Resume** (`index.html`) — name, optional headline and summary, and the three most recent roles
+- **What I'm Up To** (`up-to.html`) — current side projects
+- **Recommended Books** (`books.html`) — books with sort and combined category/tier filters
+
+Top navigation links all three pages.
+
+## Preview locally
+
+From the repository root:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open [http://localhost:8000](http://localhost:8000). A local server is required because the pages load JSON with `fetch`.
+
+## Data files
+
+Leave unused optional fields as empty strings, or omit them. Do not put secrets in these files; the site is public.
+
+### `data/resume.json`
+
+```json
+{
+  "name": "John Garrett",
+  "headline": "Optional short headline",
+  "summary": "Optional short summary",
+  "roles": [
+    {
+      "title": "Job title",
+      "company": "Company name",
+      "dates": "2022 – Present",
+      "location": "Optional location",
+      "bullets": ["Optional bullet point"]
+    }
+  ]
+}
+```
+
+List roles **newest first**. The resume page shows at most the first three roles. `bullets` is optional; omit it or use an empty list when a role has no bullet points.
+
+### `data/projects.json`
+
+```json
+{
+  "projects": [
+    {
+      "name": "Project name",
+      "description": "What the project is",
+      "status": "Optional status",
+      "date": "Optional date",
+      "link": "https://example.com",
+      "retired": false
+    }
+  ]
+}
+```
+
+Set `"retired": true` to hide a project from the page without deleting it.
+
+### `data/books.json`
+
+```json
+{
+  "books": [
+    {
+      "title": "Book title",
+      "author": "Author name",
+      "cover": "assets/covers/book-title.jpg",
+      "audible": "https://www.audible.com/pd/example",
+      "tier": "A",
+      "categories": ["Category one", "Category two"]
+    }
+  ]
+}
+```
+
+- `tier` must be one of `S`, `A`, `B`, `C`, `D`, or `F`.
+- `categories` is a list of one or more tags. Filter options on the books page are built from the tags present in this file.
+- `cover` can be a path in this repository or a full image URL. Put image files in `assets/covers/`.
+- `audible` is optional. Omit it or leave it empty to show the book without an Audible link.
+
+Visitors can sort titles alphabetically and filter by category and by tier. Those filters combine.
+
+## GitHub Pages
+
+This repository includes:
+
+- `CNAME` set to `jgarrett.pro`
+- `.github/workflows/pages.yml`, which deploys the site with GitHub Actions on pushes to `main`
+
+GitHub Pages is not enabled by this repository alone. After Pages is turned on with **GitHub Actions** as the source, the workflow can publish the site. Point the `jgarrett.pro` DNS records at GitHub Pages when you are ready to use the custom domain.

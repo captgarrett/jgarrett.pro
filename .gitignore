@@ -1,0 +1,10 @@
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
+
+# Temporary local preview data and covers — never commit
+/data/*.sample.json
+/assets/covers/sample-*
+/tmp-preview/

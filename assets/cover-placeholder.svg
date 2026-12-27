@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 360" role="img" aria-label="Book cover placeholder">
+  <rect width="240" height="360" fill="#d9e3e7"/>
+  <rect x="18" y="18" width="204" height="324" fill="none" stroke="#9bb0b8" stroke-width="2"/>
+  <text x="120" y="186" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#5d7380">Cover</text>
+</svg>
