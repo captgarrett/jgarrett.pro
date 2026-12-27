@@ -14,55 +14,58 @@
   <body data-page="books">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
-      <div class="wrap header-inner">
-        <a class="brand" href="index.html">John Garrett</a>
-        <nav class="nav" aria-label="Primary">
-          <a href="index.html">Resume</a>
-          <a href="up-to.html">What I'm Up To</a>
-          <a href="certifications.html">Certifications</a>
-          <a href="books.html" aria-current="page">Recommended Books</a>
-        </nav>
-      </div>
+      <nav class="nav" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="up-to.html">What I'm Up To</a>
+        <a href="certifications.html">Certifications</a>
+        <a href="books.html" aria-current="page">Recommended Books</a>
+      </nav>
     </header>
 
-    <main id="main" class="wrap">
-      <p class="page-kicker">Reading list</p>
-      <h1>Recommended Books</h1>
-      <p class="lede">
-        Filter by category or tier, and sort titles alphabetically. Filters work
-        together.
-      </p>
-
-      <form id="filters" class="card filters hidden" aria-label="Book filters">
-        <div class="filter-row">
-          <label for="sort">Sort</label>
-          <select id="sort" name="sort">
-            <option value="listed">As listed</option>
-            <option value="alpha">Alphabetical</option>
-          </select>
+    <main id="main">
+      <section class="page-intro band-white">
+        <div class="wrap">
+          <h1 class="page-heading">Recommended Books</h1>
+          <p class="section-label">Reading list</p>
         </div>
-        <div class="filter-row">
-          <label for="category">Category</label>
-          <select id="category" name="category">
-            <option value="">All categories</option>
-          </select>
+      </section>
+      <section class="band band-white" style="padding-top: 0">
+        <div class="wrap">
+          <form id="filters" class="card filters hidden" aria-label="Book filters">
+            <div class="filter-row">
+              <label for="sort">Sort</label>
+              <select id="sort" name="sort">
+                <option value="listed">As listed</option>
+                <option value="alpha">Alphabetical</option>
+              </select>
+            </div>
+            <div class="filter-row">
+              <label for="category">Category</label>
+              <select id="category" name="category">
+                <option value="">All categories</option>
+              </select>
+            </div>
+            <div class="filter-row">
+              <label for="tier">Tier</label>
+              <select id="tier" name="tier">
+                <option value="">All tiers</option>
+              </select>
+            </div>
+          </form>
+          <div id="books" class="book-grid"></div>
         </div>
-        <div class="filter-row">
-          <label for="tier">Tier</label>
-          <select id="tier" name="tier">
-            <option value="">All tiers</option>
-          </select>
-        </div>
-      </form>
-
-      <section class="section" aria-labelledby="books-heading">
-        <h2 id="books-heading" class="hidden">Books</h2>
-        <div id="books" class="book-grid"></div>
       </section>
     </main>
 
     <footer class="site-footer">
-      <div class="wrap">jgarrett.pro</div>
+      <div class="footer-panel">
+        <div class="wrap">
+          <a class="btn btn-navy hidden" data-cv href="#">Download CV</a>
+        </div>
+      </div>
+      <div class="footer-bar">
+        © <span data-year></span> <span data-owner-name>John Garrett</span>
+      </div>
     </footer>
     <script src="js/site.js"></script>
   </body>

@@ -14,30 +14,37 @@
   <body data-page="projects">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
-      <div class="wrap header-inner">
-        <a class="brand" href="index.html">John Garrett</a>
-        <nav class="nav" aria-label="Primary">
-          <a href="index.html">Resume</a>
-          <a href="up-to.html" aria-current="page">What I'm Up To</a>
-          <a href="certifications.html">Certifications</a>
-          <a href="books.html">Recommended Books</a>
-        </nav>
-      </div>
+      <nav class="nav" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="up-to.html" aria-current="page">What I'm Up To</a>
+        <a href="certifications.html">Certifications</a>
+        <a href="books.html">Recommended Books</a>
+      </nav>
     </header>
 
-    <main id="main" class="wrap">
-      <p class="page-kicker">Side projects</p>
-      <h1>What I'm Up To</h1>
-      <p class="lede">A log of side projects currently in progress.</p>
-
-      <section class="section" aria-labelledby="projects-heading">
-        <h2 id="projects-heading" class="hidden">Current projects</h2>
-        <div id="projects" class="project-list"></div>
+    <main id="main">
+      <section class="page-intro band-white">
+        <div class="wrap">
+          <h1 class="page-heading">What I'm Up To</h1>
+          <p class="section-label">Side projects</p>
+        </div>
+      </section>
+      <section class="band band-white" style="padding-top: 0">
+        <div class="wrap">
+          <div id="projects" class="project-list"></div>
+        </div>
       </section>
     </main>
 
     <footer class="site-footer">
-      <div class="wrap">jgarrett.pro</div>
+      <div class="footer-panel">
+        <div class="wrap">
+          <a class="btn btn-navy hidden" data-cv href="#">Download CV</a>
+        </div>
+      </div>
+      <div class="footer-bar">
+        © <span data-year></span> <span data-owner-name>John Garrett</span>
+      </div>
     </footer>
     <script src="js/site.js"></script>
   </body>

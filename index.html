@@ -14,31 +14,69 @@
   <body data-page="resume">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
-      <div class="wrap header-inner">
-        <a class="brand" href="index.html">John Garrett</a>
-        <nav class="nav" aria-label="Primary">
-          <a href="index.html" aria-current="page">Resume</a>
-          <a href="up-to.html">What I'm Up To</a>
-          <a href="certifications.html">Certifications</a>
-          <a href="books.html">Recommended Books</a>
-        </nav>
-      </div>
+      <nav class="nav" aria-label="Primary">
+        <a href="index.html" aria-current="page">Home</a>
+        <a href="up-to.html">What I'm Up To</a>
+        <a href="certifications.html">Certifications</a>
+        <a href="books.html">Recommended Books</a>
+      </nav>
     </header>
 
-    <main id="main" class="wrap">
-      <p class="page-kicker">Resume</p>
-      <h1 id="person-name">John Garrett</h1>
-      <p id="person-headline" class="lede hidden"></p>
-      <p id="person-summary" class="summary hidden"></p>
+    <main id="main">
+      <section class="hero">
+        <div class="hero-banner" id="hero-banner">
+          <div class="hero-copy">
+            <h1 id="person-name">John Garrett</h1>
+            <p id="person-headline" class="hero-headline hidden"></p>
+          </div>
+        </div>
+        <aside class="profile-sidebar">
+          <img id="headshot" class="headshot hidden" alt="" />
+          <p class="sidebar-name" id="sidebar-name">John Garrett</p>
+          <p id="sidebar-headline" class="sidebar-headline hidden"></p>
+          <a id="sidebar-email" class="sidebar-email hidden" href="#"></a>
+          <div class="sidebar-actions">
+            <a class="btn btn-light" href="up-to.html">What I'm Up To</a>
+            <a class="btn btn-orange" href="certifications.html">Certifications</a>
+            <a class="btn btn-light" href="books.html">Recommended Books</a>
+            <a class="btn btn-orange hidden" data-cv href="#">Download CV</a>
+          </div>
+        </aside>
+      </section>
 
-      <section class="section" aria-labelledby="experience-heading">
-        <h2 id="experience-heading">Experience</h2>
-        <div id="roles" class="role-list"></div>
+      <section id="about-band" class="band band-orange hidden">
+        <div class="wrap narrow about-copy">
+          <h2 class="italic-heading">About me</h2>
+          <p class="section-label">Background</p>
+          <p id="person-summary"></p>
+        </div>
+      </section>
+
+      <section class="band band-white">
+        <div class="wrap two-col">
+          <div>
+            <h2 class="italic-heading">Professional Experience</h2>
+            <p class="section-label">Recent roles</p>
+            <div id="roles"></div>
+          </div>
+          <div>
+            <h2 class="italic-heading">Certifications</h2>
+            <p class="section-label">Credentials</p>
+            <div id="cert-summary"></div>
+          </div>
+        </div>
       </section>
     </main>
 
     <footer class="site-footer">
-      <div class="wrap">jgarrett.pro</div>
+      <div class="footer-panel">
+        <div class="wrap">
+          <a class="btn btn-navy hidden" data-cv href="#">Download CV</a>
+        </div>
+      </div>
+      <div class="footer-bar">
+        © <span data-year></span> <span data-owner-name>John Garrett</span>
+      </div>
     </footer>
     <script src="js/site.js"></script>
   </body>

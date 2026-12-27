@@ -34,6 +34,10 @@ Leave unused optional fields as empty strings, or omit them. Do not put secrets 
   "name": "John Garrett",
   "headline": "Optional short headline",
   "summary": "Optional short summary",
+  "heroImage": "",
+  "headshot": "",
+  "email": "",
+  "cv": "",
   "roles": [
     {
       "title": "Job title",
@@ -47,6 +51,14 @@ Leave unused optional fields as empty strings, or omit them. Do not put secrets 
 ```
 
 List roles **newest first**. The resume page shows at most the first three roles. `bullets` is optional; omit it or use an empty list when a role has no bullet points.
+
+Optional home-page fields render only when filled in:
+
+- `summary` shows the About band
+- `heroImage` replaces the hero gradient with a background image
+- `headshot` shows a profile photo in the sidebar
+- `email` shows a contact link in the sidebar
+- `cv` shows the Download CV buttons
 
 ### `data/projects.json`
 

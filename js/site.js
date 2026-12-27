@@ -40,27 +40,71 @@ function showError(container) {
   );
 }
 
+function setOptionalText(selector, value) {
+  const el = $(selector);
+  if (!el) return;
+  if (isNonEmpty(value)) {
+    el.textContent = value.trim();
+    el.classList.remove("hidden");
+  } else {
+    el.classList.add("hidden");
+  }
+}
+
 function renderResume(data) {
-  const nameEl = $("#person-name");
-  const headlineEl = $("#person-headline");
-  const summaryEl = $("#person-summary");
-  const rolesEl = $("#roles");
-
   const name = isNonEmpty(data.name) ? data.name.trim() : "John Garrett";
-  nameEl.textContent = name;
-  document.title = `Resume · ${name}`;
+  document.title = `Home · ${name}`;
 
-  if (isNonEmpty(data.headline)) {
-    headlineEl.textContent = data.headline.trim();
-    headlineEl.classList.remove("hidden");
+  const nameEl = $("#person-name");
+  const sidebarName = $("#sidebar-name");
+  if (nameEl) nameEl.textContent = name;
+  if (sidebarName) sidebarName.textContent = name;
+
+  setOptionalText("#person-headline", data.headline);
+  setOptionalText("#sidebar-headline", data.headline);
+
+  const summaryEl = $("#person-summary");
+  const aboutBand = $("#about-band");
+  if (summaryEl && aboutBand) {
+    if (isNonEmpty(data.summary)) {
+      summaryEl.textContent = data.summary.trim();
+      aboutBand.classList.remove("hidden");
+    } else {
+      aboutBand.classList.add("hidden");
+    }
   }
 
-  if (isNonEmpty(data.summary)) {
-    summaryEl.textContent = data.summary.trim();
-    summaryEl.classList.remove("hidden");
+  const hero = $("#hero-banner");
+  if (hero && isNonEmpty(data.heroImage)) {
+    hero.style.backgroundImage = `linear-gradient(135deg, rgba(21, 34, 56, 0.45), rgba(21, 34, 56, 0.2)), url("${data.heroImage.trim()}")`;
   }
 
+  const headshot = $("#headshot");
+  if (headshot) {
+    if (isNonEmpty(data.headshot)) {
+      headshot.src = data.headshot.trim();
+      headshot.alt = name;
+      headshot.classList.remove("hidden");
+    } else {
+      headshot.classList.add("hidden");
+    }
+  }
+
+  const email = $("#sidebar-email");
+  if (email) {
+    if (isNonEmpty(data.email)) {
+      email.textContent = data.email.trim();
+      email.href = `mailto:${data.email.trim()}`;
+      email.classList.remove("hidden");
+    } else {
+      email.classList.add("hidden");
+    }
+  }
+
+  const rolesEl = $("#roles");
   const roles = Array.isArray(data.roles) ? data.roles.slice(0, 3) : [];
+  if (!rolesEl) return;
+
   if (roles.length === 0) {
     showEmpty(
       rolesEl,
@@ -71,50 +115,123 @@ function renderResume(data) {
   }
 
   rolesEl.replaceChildren();
+  const groups = [];
   for (const role of roles) {
-    const article = document.createElement("article");
-    article.className = "card role";
-
-    const top = document.createElement("div");
-    top.className = "role-top";
-
-    const left = document.createElement("div");
-    const title = document.createElement("h3");
-    title.textContent = escapeText(role.title);
-    left.append(title);
-
-    if (isNonEmpty(role.company)) {
-      const company = document.createElement("p");
-      company.className = "company";
-      company.textContent = role.company.trim();
-      left.append(company);
+    const company = isNonEmpty(role.company) ? role.company.trim() : "";
+    const last = groups[groups.length - 1];
+    if (last && last.company === company) {
+      last.roles.push(role);
+    } else {
+      groups.push({ company, roles: [role] });
     }
-
-    const meta = document.createElement("p");
-    meta.className = "meta";
-    const metaParts = [];
-    if (isNonEmpty(role.dates)) metaParts.push(role.dates.trim());
-    if (isNonEmpty(role.location)) metaParts.push(role.location.trim());
-    meta.textContent = metaParts.join(" · ");
-
-    top.append(left, meta);
-    article.append(top);
-
-    const bullets = Array.isArray(role.bullets)
-      ? role.bullets.filter((item) => isNonEmpty(item))
-      : [];
-    if (bullets.length > 0) {
-      const list = document.createElement("ul");
-      for (const bullet of bullets) {
-        const item = document.createElement("li");
-        item.textContent = bullet.trim();
-        list.append(item);
-      }
-      article.append(list);
-    }
-
-    rolesEl.append(article);
   }
+
+  for (const group of groups) {
+    const section = document.createElement("section");
+    section.className = "employer-group";
+
+    if (group.company) {
+      const locations = [
+        ...new Set(
+          group.roles
+            .map((role) => (isNonEmpty(role.location) ? role.location.trim() : ""))
+            .filter(Boolean)
+        ),
+      ];
+      const heading = document.createElement("p");
+      heading.className = "employer-name";
+      heading.textContent =
+        locations.length === 1
+          ? `${group.company} | ${locations[0]}`
+          : group.company;
+      section.append(heading);
+    }
+
+    for (const role of group.roles) {
+      const article = document.createElement("article");
+      article.className = "experience-role";
+
+      const line = document.createElement("p");
+      line.className = "role-line";
+      const parts = [];
+      if (isNonEmpty(role.title)) parts.push(role.title.trim());
+      if (isNonEmpty(role.dates)) parts.push(role.dates.trim());
+      line.textContent = parts.join(" | ");
+      article.append(line);
+
+      if (
+        isNonEmpty(role.location) &&
+        !(group.company && section.querySelector(".employer-name")?.textContent.includes(role.location.trim()))
+      ) {
+        const meta = document.createElement("p");
+        meta.className = "role-meta";
+        meta.textContent = role.location.trim();
+        article.append(meta);
+      }
+
+      const bullets = Array.isArray(role.bullets)
+        ? role.bullets.filter((item) => isNonEmpty(item))
+        : [];
+      if (bullets.length > 0) {
+        const list = document.createElement("ul");
+        for (const bullet of bullets) {
+          const item = document.createElement("li");
+          item.textContent = bullet.trim();
+          list.append(item);
+        }
+        article.append(list);
+      }
+
+      section.append(article);
+    }
+
+    rolesEl.append(section);
+  }
+}
+
+function renderCertSummary(data) {
+  const container = $("#cert-summary");
+  if (!container) return;
+
+  const certifications = Array.isArray(data.certifications)
+    ? [...data.certifications]
+    : [];
+  certifications.sort(
+    (a, b) => earnedSortValue(b.earned) - earnedSortValue(a.earned)
+  );
+
+  container.replaceChildren();
+  if (certifications.length === 0) {
+    const empty = document.createElement("p");
+    empty.textContent = "Certifications will appear here once they are added.";
+    container.append(empty);
+  } else {
+    const list = document.createElement("ul");
+    list.className = "cert-summary-list";
+    for (const cert of certifications.slice(0, 4)) {
+      const item = document.createElement("li");
+      const name = document.createElement("strong");
+      name.textContent = escapeText(cert.name);
+      item.append(name);
+      const meta = [cert.issuer, cert.earned]
+        .filter((part) => isNonEmpty(part))
+        .map((part) => part.trim())
+        .join(" · ");
+      if (meta) {
+        const detail = document.createElement("span");
+        detail.textContent = meta;
+        item.append(detail);
+      }
+      list.append(item);
+    }
+    container.append(list);
+  }
+
+  const link = document.createElement("a");
+  link.className = "text-link";
+  link.href = "certifications.html";
+  link.textContent = "View certifications";
+  container.append(link);
 }
 
 function renderProjects(data) {
@@ -308,6 +425,37 @@ function renderBooks(books) {
   }
 }
 
+async function initChrome() {
+  const year = String(new Date().getFullYear());
+  document.querySelectorAll("[data-year]").forEach((el) => {
+    el.textContent = year;
+  });
+
+  try {
+    const data = await loadJson("data/resume.json");
+    if (isNonEmpty(data.name)) {
+      document.querySelectorAll("[data-owner-name]").forEach((el) => {
+        el.textContent = data.name.trim();
+      });
+    }
+    const cvLinks = [...document.querySelectorAll("[data-cv]")];
+    if (isNonEmpty(data.cv)) {
+      cvLinks.forEach((el) => {
+        el.href = data.cv.trim();
+        el.classList.remove("hidden");
+      });
+    }
+    document.querySelectorAll(".footer-panel").forEach((panel) => {
+      const visibleButton = panel.querySelector("[data-cv]:not(.hidden)");
+      if (!visibleButton) panel.classList.add("hidden");
+    });
+  } catch (error) {
+    document.querySelectorAll(".footer-panel").forEach((panel) => {
+      panel.classList.add("hidden");
+    });
+  }
+}
+
 async function initResume() {
   const rolesEl = $("#roles");
   try {
@@ -315,6 +463,14 @@ async function initResume() {
     renderResume(data);
   } catch (error) {
     showError(rolesEl);
+  }
+
+  const summaryEl = $("#cert-summary");
+  try {
+    const certs = await loadJson("data/certifications.json");
+    renderCertSummary(certs);
+  } catch (error) {
+    if (summaryEl) showError(summaryEl);
   }
 }
 
@@ -449,6 +605,7 @@ async function initBooks() {
 }
 
 const page = document.body.dataset.page;
+initChrome();
 if (page === "resume") initResume();
 if (page === "projects") initProjects();
 if (page === "certifications") initCertifications();
