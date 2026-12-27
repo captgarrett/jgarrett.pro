@@ -1,0 +1,25 @@
+{
+  "name": "John Garrett",
+  "headline": "Manager of TAMs",
+  "summary": "",
+  "roles": [
+    {
+      "title": "Manager of TAMs",
+      "company": "SHI International Corp.",
+      "dates": "Apr 2024 to Present",
+      "location": "Atlanta, Georgia (Remote)"
+    },
+    {
+      "title": "Corp Technical Account Manager (AWS)",
+      "company": "SHI International Corp.",
+      "dates": "Jan 2023 to Apr 2024",
+      "location": "Atlanta, Georgia (Remote)"
+    },
+    {
+      "title": "Technical Account Manager",
+      "company": "Pindrop",
+      "dates": "Jan 2022 to Sep 2022",
+      "location": "Atlanta, Georgia"
+    }
+  ]
+}
