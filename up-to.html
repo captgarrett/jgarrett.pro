@@ -6,7 +6,7 @@
     <title>What I'm Up To · John Garrett</title>
     <meta
       name="description"
-      content="Side projects John Garrett is currently working on."
+      content="Professional development projects, personal projects, and recommended books from John Garrett."
     />
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="css/styles.css" />
@@ -18,7 +18,6 @@
         <a href="index.html">Home</a>
         <a href="up-to.html" aria-current="page">What I'm Up To</a>
         <a href="certifications.html">Certifications</a>
-        <a href="books.html">Recommended Books</a>
       </nav>
     </header>
 
@@ -26,12 +25,52 @@
       <section class="page-intro band-white">
         <div class="wrap">
           <h1 class="page-heading">What I'm Up To</h1>
-          <p class="section-label">Side projects</p>
+          <p class="section-label">Projects and reading</p>
         </div>
       </section>
-      <section class="band band-white" style="padding-top: 0">
+
+      <section class="band band-white up-to-section" id="professional-development" style="padding-top: 0">
         <div class="wrap">
-          <div id="projects" class="project-list"></div>
+          <h2 class="italic-heading">Professional Development Projects</h2>
+          <p class="section-label">Current work</p>
+          <div id="professional-projects" class="project-list"></div>
+        </div>
+      </section>
+
+      <section class="band band-mist up-to-section" id="personal-projects">
+        <div class="wrap">
+          <h2 class="italic-heading">Personal Projects</h2>
+          <p class="section-label">Current work</p>
+          <div id="personal-projects-list" class="project-list"></div>
+        </div>
+      </section>
+
+      <section class="band band-white up-to-section" id="recommended-books">
+        <div class="wrap">
+          <h2 class="italic-heading">Recommended Books</h2>
+          <p class="section-label">Reading list</p>
+          <form id="filters" class="card filters hidden" aria-label="Book filters">
+            <div class="filter-row">
+              <label for="sort">Sort</label>
+              <select id="sort" name="sort">
+                <option value="listed">As listed</option>
+                <option value="alpha">Alphabetical</option>
+              </select>
+            </div>
+            <div class="filter-row">
+              <label for="category">Category</label>
+              <select id="category" name="category">
+                <option value="">All categories</option>
+              </select>
+            </div>
+            <div class="filter-row">
+              <label for="tier">Tier</label>
+              <select id="tier" name="tier">
+                <option value="">All tiers</option>
+              </select>
+            </div>
+          </form>
+          <div id="books" class="book-grid"></div>
         </div>
       </section>
     </main>
