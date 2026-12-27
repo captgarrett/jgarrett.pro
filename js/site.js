@@ -102,7 +102,7 @@ function renderResume(data) {
   }
 
   const rolesEl = $("#roles");
-  const roles = Array.isArray(data.roles) ? data.roles.slice(0, 3) : [];
+  const roles = Array.isArray(data.roles) ? data.roles : [];
   if (!rolesEl) return;
 
   if (roles.length === 0) {
@@ -130,63 +130,109 @@ function renderResume(data) {
     const section = document.createElement("section");
     section.className = "employer-group";
 
+    const head = document.createElement("header");
+    head.className = "employer-head";
+
     if (group.company) {
-      const locations = [
-        ...new Set(
-          group.roles
-            .map((role) => (isNonEmpty(role.location) ? role.location.trim() : ""))
-            .filter(Boolean)
-        ),
-      ];
       const heading = document.createElement("p");
       heading.className = "employer-name";
-      heading.textContent =
-        locations.length === 1
-          ? `${group.company} | ${locations[0]}`
-          : group.company;
-      section.append(heading);
+      heading.textContent = group.company;
+      head.append(heading);
     }
 
-    for (const role of group.roles) {
-      const article = document.createElement("article");
-      article.className = "experience-role";
+    const locations = [
+      ...new Set(
+        group.roles
+          .map((role) => (isNonEmpty(role.location) ? role.location.trim() : ""))
+          .filter(Boolean)
+      ),
+    ];
+    const span = employerDateSpan(group.roles);
+    const metaParts = [];
+    if (locations.length === 1) metaParts.push(locations[0]);
+    if (span) metaParts.push(span);
+    if (metaParts.length > 0) {
+      const meta = document.createElement("p");
+      meta.className = "employer-meta";
+      meta.textContent = metaParts.join(" · ");
+      head.append(meta);
+    }
+    if (head.childNodes.length > 0) section.append(head);
 
-      const line = document.createElement("p");
-      line.className = "role-line";
-      const parts = [];
-      if (isNonEmpty(role.title)) parts.push(role.title.trim());
-      if (isNonEmpty(role.dates)) parts.push(role.dates.trim());
-      line.textContent = parts.join(" | ");
-      article.append(line);
+    const timeline = document.createElement("ol");
+    timeline.className = "role-timeline";
+
+    group.roles.forEach((role, index) => {
+      const item = document.createElement("li");
+      item.className = index === 0 ? "timeline-role is-senior" : "timeline-role";
+
+      const marker = document.createElement("span");
+      marker.className = "timeline-marker";
+      marker.setAttribute("aria-hidden", "true");
+      item.append(marker);
+
+      const body = document.createElement("div");
+      body.className = "timeline-body";
+
+      const title = document.createElement("p");
+      title.className = "role-title";
+      title.textContent = escapeText(role.title);
+      body.append(title);
+
+      if (isNonEmpty(role.dates)) {
+        const dates = document.createElement("p");
+        dates.className = "role-dates";
+        dates.textContent = role.dates.trim();
+        item.append(body, dates);
+      } else {
+        item.append(body);
+      }
 
       if (
         isNonEmpty(role.location) &&
-        !(group.company && section.querySelector(".employer-name")?.textContent.includes(role.location.trim()))
+        locations.length !== 1
       ) {
-        const meta = document.createElement("p");
-        meta.className = "role-meta";
-        meta.textContent = role.location.trim();
-        article.append(meta);
+        const location = document.createElement("p");
+        location.className = "role-meta";
+        location.textContent = role.location.trim();
+        body.append(location);
       }
 
       const bullets = Array.isArray(role.bullets)
-        ? role.bullets.filter((item) => isNonEmpty(item))
+        ? role.bullets.filter((bullet) => isNonEmpty(bullet))
         : [];
       if (bullets.length > 0) {
         const list = document.createElement("ul");
         for (const bullet of bullets) {
-          const item = document.createElement("li");
-          item.textContent = bullet.trim();
-          list.append(item);
+          const bulletItem = document.createElement("li");
+          bulletItem.textContent = bullet.trim();
+          list.append(bulletItem);
         }
-        article.append(list);
+        body.append(list);
       }
 
-      section.append(article);
-    }
+      timeline.append(item);
+    });
 
+    section.append(timeline);
     rolesEl.append(section);
   }
+}
+
+function splitDateRange(dates) {
+  const match = String(dates || "")
+    .trim()
+    .match(/^(.+?)\s+to\s+(.+)$/i);
+  if (!match) return null;
+  return { start: match[1].trim(), end: match[2].trim() };
+}
+
+function employerDateSpan(roles) {
+  const ranges = roles.map((role) => splitDateRange(role.dates)).filter(Boolean);
+  if (ranges.length === 0) return "";
+  const start = ranges[ranges.length - 1].start;
+  const end = ranges[0].end;
+  return `${start} to ${end}`;
 }
 
 function renderCertSummary(data) {

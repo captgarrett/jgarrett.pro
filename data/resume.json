@@ -14,7 +14,7 @@
       "location": "Atlanta, Georgia"
     },
     {
-      "title": "Corp Technical Account Manager (AWS)",
+      "title": "Technical Account Manager (AWS)",
       "company": "SHI International Corp.",
       "dates": "Jan 2023 to Apr 2024",
       "location": "Atlanta, Georgia"
@@ -23,6 +23,36 @@
       "title": "Technical Account Manager",
       "company": "Pindrop",
       "dates": "Jan 2022 to Sep 2022",
+      "location": "Atlanta, Georgia"
+    },
+    {
+      "title": "Production Support Lead",
+      "company": "Pindrop",
+      "dates": "Jan 2021 to Jan 2022",
+      "location": "Atlanta, Georgia"
+    },
+    {
+      "title": "Level 3 Application Support Engineer",
+      "company": "Pindrop",
+      "dates": "Jan 2019 to Jan 2021",
+      "location": "Atlanta, Georgia"
+    },
+    {
+      "title": "Linux System Admin Team Lead (Level 3)",
+      "company": "Cogeco Peer 1",
+      "dates": "Aug 2016 to Jan 2019",
+      "location": "Atlanta, Georgia"
+    },
+    {
+      "title": "Linux System Admin (Level 2)",
+      "company": "Cogeco Peer 1",
+      "dates": "Feb 2016 to Aug 2016",
+      "location": "Atlanta, Georgia"
+    },
+    {
+      "title": "Linux System Admin (Level 1)",
+      "company": "Cogeco Peer 1",
+      "dates": "May 2015 to Feb 2016",
       "location": "Atlanta, Georgia"
     }
   ]
