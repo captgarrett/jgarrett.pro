@@ -6,7 +6,7 @@ There is no backend. Page content lives in JSON files under `data/`. Adding a ro
 
 ## Pages
 
-- **Resume** (`index.html`) — name, optional headline and summary, and the three most recent roles
+- **CV** (`index.html`) — name, optional headline and summary, and the three most recent roles
 - **What I'm Up To** (`up-to.html`) — current side projects
 - **Certifications** (`certifications.html`) — certifications, newest first
 - **Recommended Books** (`books.html`) — books with sort and combined category/tier filters
@@ -50,7 +50,7 @@ Leave unused optional fields as empty strings, or omit them. Do not put secrets 
 }
 ```
 
-List roles **newest first**. The resume page shows at most the first three roles. `bullets` is optional; omit it or use an empty list when a role has no bullet points.
+List roles **newest first**. The CV page shows at most the first three roles. `bullets` is optional; omit it or use an empty list when a role has no bullet points.
 
 Optional home-page fields render only when filled in:
 
