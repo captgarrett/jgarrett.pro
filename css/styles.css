@@ -266,6 +266,18 @@ main {
   margin-top: 0.7rem;
 }
 
+.up-to-section {
+  scroll-margin-top: 4.5rem;
+}
+
+.up-to-section .italic-heading {
+  margin-bottom: 0.2rem;
+}
+
+.band-mist .card {
+  background: #fff;
+}
+
 .two-col {
   display: grid;
   grid-template-columns: 1fr 1fr;

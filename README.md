@@ -7,11 +7,10 @@ There is no backend. Page content lives in JSON files under `data/`. Adding a ro
 ## Pages
 
 - **CV** (`index.html`) — name, optional headline and summary, and professional experience grouped by employer
-- **What I'm Up To** (`up-to.html`) — current side projects
+- **What I'm Up To** (`up-to.html`) — professional development projects, personal projects, and recommended books
 - **Certifications** (`certifications.html`) — certifications, newest first
-- **Recommended Books** (`books.html`) — books with sort and combined category/tier filters
 
-Top navigation links all four pages.
+Top navigation links Home, What I'm Up To, and Certifications. `books.html` redirects to the Recommended Books section on `up-to.html`.
 
 ## Preview locally
 
@@ -71,13 +70,15 @@ Optional home-page fields render only when filled in:
       "status": "Optional status",
       "date": "Optional date",
       "link": "https://example.com",
+      "category": "professional-development",
       "retired": false
     }
   ]
 }
 ```
 
-Set `"retired": true` to hide a project from the page without deleting it.
+- `category` assigns the project to a section on What I'm Up To. Allowed values are `professional-development` and `personal`.
+- Set `"retired": true` to hide a project from the page without deleting it.
 
 ### `data/certifications.json`
 
@@ -120,7 +121,7 @@ Set `"retired": true` to hide a project from the page without deleting it.
 - `cover` can be a path in this repository or a full image URL. Put image files in `assets/covers/`.
 - `audible` is optional. Omit it or leave it empty to show the book without an Audible link.
 
-Visitors can sort titles alphabetically and filter by category and by tier. Those filters combine.
+Recommended Books appears on `up-to.html`. Visitors can sort titles alphabetically and filter by category and by tier. Those filters combine.
 
 ## GitHub Pages
 

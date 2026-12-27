@@ -280,22 +280,16 @@ function renderCertSummary(data) {
   container.append(link);
 }
 
-function renderProjects(data) {
-  const listEl = $("#projects");
-  const projects = Array.isArray(data.projects) ? data.projects : [];
-  const active = projects.filter((project) => project && project.retired !== true);
+function renderProjectList(listEl, projects, emptyTitle, emptyMessage) {
+  if (!listEl) return;
 
-  if (active.length === 0) {
-    showEmpty(
-      listEl,
-      "No current projects listed",
-      "Side projects will appear here once they are added."
-    );
+  if (projects.length === 0) {
+    showEmpty(listEl, emptyTitle, emptyMessage);
     return;
   }
 
   listEl.replaceChildren();
-  for (const project of active) {
+  for (const project of projects) {
     const article = document.createElement("article");
     article.className = "card project";
 
@@ -336,6 +330,30 @@ function renderProjects(data) {
 
     listEl.append(article);
   }
+}
+
+function renderProjects(data) {
+  const projects = Array.isArray(data.projects) ? data.projects : [];
+  const active = projects.filter((project) => project && project.retired !== true);
+  const professional = active.filter(
+    (project) => String(project.category || "").trim() === "professional-development"
+  );
+  const personal = active.filter(
+    (project) => String(project.category || "").trim() === "personal"
+  );
+
+  renderProjectList(
+    $("#professional-projects"),
+    professional,
+    "No professional development projects listed",
+    "Professional development projects will appear here once they are added."
+  );
+  renderProjectList(
+    $("#personal-projects-list"),
+    personal,
+    "No personal projects listed",
+    "Personal projects will appear here once they are added."
+  );
 }
 
 function uniqueCategories(books) {
@@ -653,6 +671,8 @@ async function initBooks() {
 const page = document.body.dataset.page;
 initChrome();
 if (page === "resume") initResume();
-if (page === "projects") initProjects();
+if (page === "projects") {
+  initProjects();
+  initBooks();
+}
 if (page === "certifications") initCertifications();
-if (page === "books") initBooks();
