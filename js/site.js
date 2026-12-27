@@ -328,6 +328,108 @@ async function initProjects() {
   }
 }
 
+const MONTHS = {
+  jan: 1,
+  january: 1,
+  feb: 2,
+  february: 2,
+  mar: 3,
+  march: 3,
+  apr: 4,
+  april: 4,
+  may: 5,
+  jun: 6,
+  june: 6,
+  jul: 7,
+  july: 7,
+  aug: 8,
+  august: 8,
+  sep: 9,
+  sept: 9,
+  september: 9,
+  oct: 10,
+  october: 10,
+  nov: 11,
+  november: 11,
+  dec: 12,
+  december: 12,
+};
+
+function earnedSortValue(earned) {
+  const match = String(earned || "")
+    .trim()
+    .match(/^([A-Za-z]+)\s+(\d{4})$/);
+  if (!match) return 0;
+  const month = MONTHS[match[1].toLowerCase()] || 0;
+  const year = Number(match[2]);
+  return year * 12 + month;
+}
+
+function renderCertifications(data) {
+  const grid = $("#certifications");
+  const certifications = Array.isArray(data.certifications)
+    ? [...data.certifications]
+    : [];
+
+  certifications.sort(
+    (a, b) => earnedSortValue(b.earned) - earnedSortValue(a.earned)
+  );
+
+  if (certifications.length === 0) {
+    showEmpty(
+      grid,
+      "No certifications listed yet",
+      "Certifications will appear here once they are added."
+    );
+    return;
+  }
+
+  grid.replaceChildren();
+  for (const cert of certifications) {
+    const article = document.createElement("article");
+    article.className = "card cert";
+
+    const logo = document.createElement("img");
+    logo.className = "cert-logo";
+    logo.alt = isNonEmpty(cert.name)
+      ? `${cert.name.trim()} logo`
+      : "Certification logo";
+    logo.src = isNonEmpty(cert.logo) ? cert.logo.trim() : "";
+
+    const body = document.createElement("div");
+    const name = document.createElement("h3");
+    name.textContent = escapeText(cert.name);
+    body.append(name);
+
+    if (isNonEmpty(cert.issuer)) {
+      const issuer = document.createElement("p");
+      issuer.className = "cert-issuer";
+      issuer.textContent = cert.issuer.trim();
+      body.append(issuer);
+    }
+
+    if (isNonEmpty(cert.earned)) {
+      const earned = document.createElement("p");
+      earned.className = "cert-earned";
+      earned.textContent = cert.earned.trim();
+      body.append(earned);
+    }
+
+    article.append(logo, body);
+    grid.append(article);
+  }
+}
+
+async function initCertifications() {
+  const grid = $("#certifications");
+  try {
+    const data = await loadJson("data/certifications.json");
+    renderCertifications(data);
+  } catch (error) {
+    showError(grid);
+  }
+}
+
 async function initBooks() {
   const grid = $("#books");
   try {
@@ -349,4 +451,5 @@ async function initBooks() {
 const page = document.body.dataset.page;
 if (page === "resume") initResume();
 if (page === "projects") initProjects();
+if (page === "certifications") initCertifications();
 if (page === "books") initBooks();

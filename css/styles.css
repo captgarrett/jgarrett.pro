@@ -294,6 +294,42 @@ h1 {
   font: inherit;
 }
 
+.cert-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.cert {
+  display: grid;
+  grid-template-columns: 5.75rem 1fr;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem 1.1rem;
+}
+
+.cert-logo {
+  width: 5.75rem;
+  height: 5.75rem;
+  object-fit: contain;
+}
+
+.cert h3 {
+  font-size: 1.08rem;
+}
+
+.cert-issuer {
+  margin: 0.25rem 0 0;
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.cert-earned {
+  margin: 0.15rem 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
 .book-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -372,6 +408,10 @@ h1 {
 }
 
 @media (min-width: 720px) {
+  .cert-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
   .filters {
     grid-template-columns: repeat(3, 1fr);
     align-items: end;

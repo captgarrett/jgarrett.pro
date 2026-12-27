@@ -1,0 +1,94 @@
+{
+  "certifications": [
+    {
+      "name": "AWS Certified AI Practitioner",
+      "issuer": "Amazon Web Services (AWS)",
+      "earned": "May 2025",
+      "logo": "assets/certifications/aws-ai-practitioner.png"
+    },
+    {
+      "name": "Datadog Certified: Datadog Fundamentals",
+      "issuer": "Datadog",
+      "earned": "Jun 2023",
+      "logo": "assets/certifications/datadog-fundamentals.png"
+    },
+    {
+      "name": "AWS Certified SysOps Administrator – Associate",
+      "issuer": "Amazon Web Services (AWS)",
+      "earned": "May 2023",
+      "logo": "assets/certifications/aws-sysops-administrator-associate.png"
+    },
+    {
+      "name": "AWS Certified Cloud Practitioner",
+      "issuer": "Amazon Web Services (AWS)",
+      "earned": "Feb 2023",
+      "logo": "assets/certifications/aws-cloud-practitioner.png"
+    },
+    {
+      "name": "HashiCorp Certified: Terraform Associate (002)",
+      "issuer": "HashiCorp",
+      "earned": "Nov 2022",
+      "logo": "assets/certifications/hashicorp-terraform-associate-002.png"
+    },
+    {
+      "name": "AWS Certified Developer – Associate",
+      "issuer": "Amazon Web Services (AWS)",
+      "earned": "Oct 2022",
+      "logo": "assets/certifications/aws-developer-associate.png"
+    },
+    {
+      "name": "AWS Certified Solutions Architect – Associate",
+      "issuer": "Amazon Web Services (AWS)",
+      "earned": "Aug 2022",
+      "logo": "assets/certifications/aws-solutions-architect-associate.png"
+    },
+    {
+      "name": "CompTIA Network Vulnerability Assessment Professional (CNVP)",
+      "issuer": "CompTIA",
+      "earned": "Jun 2021",
+      "logo": "assets/certifications/comptia-cnvp.png"
+    },
+    {
+      "name": "CompTIA Network Security Professional (CNSP)",
+      "issuer": "CompTIA",
+      "earned": "Jun 2021",
+      "logo": "assets/certifications/comptia-cnsp.png"
+    },
+    {
+      "name": "CompTIA PenTest+",
+      "issuer": "CompTIA",
+      "earned": "Jun 2021",
+      "logo": "assets/certifications/comptia-pentest.png"
+    },
+    {
+      "name": "CompTIA CySA+",
+      "issuer": "CompTIA",
+      "earned": "Jul 2018",
+      "logo": "assets/certifications/comptia-cysa.png"
+    },
+    {
+      "name": "CompTIA Security Analytics Professional (CSAP)",
+      "issuer": "CompTIA",
+      "earned": "Jul 2018",
+      "logo": "assets/certifications/comptia-csap.png"
+    },
+    {
+      "name": "CompTIA Security+",
+      "issuer": "CompTIA",
+      "earned": "Apr 2018",
+      "logo": "assets/certifications/comptia-security-plus.png"
+    },
+    {
+      "name": "CompTIA Linux+",
+      "issuer": "CompTIA",
+      "earned": "Jan 2017",
+      "logo": "assets/certifications/comptia-linux-plus.png"
+    },
+    {
+      "name": "LPIC",
+      "issuer": "Linux Professional Institute (LPI)",
+      "earned": "Jan 2017",
+      "logo": "assets/certifications/lpi-logo.png"
+    }
+  ]
+}

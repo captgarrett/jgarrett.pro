@@ -2,15 +2,16 @@
 
 John Garrett's personal site. It is a static site intended for GitHub Pages at [jgarrett.pro](https://jgarrett.pro).
 
-There is no backend. Page content lives in JSON files under `data/`. Adding a role, project, or book means editing the matching file.
+There is no backend. Page content lives in JSON files under `data/`. Adding a role, project, certification, or book means editing the matching file.
 
 ## Pages
 
 - **Resume** (`index.html`) — name, optional headline and summary, and the three most recent roles
 - **What I'm Up To** (`up-to.html`) — current side projects
+- **Certifications** (`certifications.html`) — certifications, newest first
 - **Recommended Books** (`books.html`) — books with sort and combined category/tier filters
 
-Top navigation links all three pages.
+Top navigation links all four pages.
 
 ## Preview locally
 
@@ -65,6 +66,25 @@ List roles **newest first**. The resume page shows at most the first three roles
 ```
 
 Set `"retired": true` to hide a project from the page without deleting it.
+
+### `data/certifications.json`
+
+```json
+{
+  "certifications": [
+    {
+      "name": "Certification name",
+      "issuer": "Issuer name",
+      "earned": "May 2025",
+      "logo": "assets/certifications/example.png"
+    }
+  ]
+}
+```
+
+- `earned` is the month and year earned, such as `May 2025`.
+- `logo` is a path to an image in this repository. Put logo files in `assets/certifications/`.
+- The certifications page lists entries newest first.
 
 ### `data/books.json`
 
