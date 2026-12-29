@@ -64,9 +64,7 @@ function headlineParts(value) {
 function sameHeadlineLine(a, b) {
   const first = a.getBoundingClientRect();
   const second = b.getBoundingClientRect();
-  const firstMid = (first.top + first.bottom) / 2;
-  const secondMid = (second.top + second.bottom) / 2;
-  return Math.abs(firstMid - secondMid) < 8;
+  return first.top < second.bottom - 4 && second.top < first.bottom - 4;
 }
 
 function tidyHeadline(el) {
