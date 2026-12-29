@@ -1,6 +1,11 @@
 {
   "name": "John Garrett",
-  "headline": "Manager of TAMs",
+  "headline": [
+    "Systems Thinker",
+    "AI Enthusiast",
+    "Insatiably Curious Nerd",
+    "Intrapreneur"
+  ],
   "summary": "",
   "heroImage": "",
   "headshot": "",

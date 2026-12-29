@@ -51,6 +51,75 @@ function setOptionalText(selector, value) {
   }
 }
 
+function headlineParts(value) {
+  if (Array.isArray(value)) {
+    return value
+      .map((part) => (typeof part === "string" ? part.trim() : ""))
+      .filter(Boolean);
+  }
+  if (isNonEmpty(value)) return [value.trim()];
+  return [];
+}
+
+function sameHeadlineLine(a, b) {
+  const first = a.getBoundingClientRect();
+  const second = b.getBoundingClientRect();
+  const firstMid = (first.top + first.bottom) / 2;
+  const secondMid = (second.top + second.bottom) / 2;
+  return Math.abs(firstMid - secondMid) < 8;
+}
+
+function tidyHeadline(el) {
+  const items = [...el.children];
+  items.forEach((item) => item.classList.remove("is-wrapped-sep"));
+  const markWrapped = () => {
+    items.forEach((item, index) => {
+      if (!item.classList.contains("headline-sep")) return;
+      const prev = items[index - 1];
+      const next = items[index + 1];
+      if (!prev || !next) return;
+      if (!sameHeadlineLine(prev, item) || !sameHeadlineLine(next, item)) {
+        item.classList.add("is-wrapped-sep");
+      }
+    });
+  };
+  markWrapped();
+  markWrapped();
+}
+
+function tidyHeadlines() {
+  document.querySelectorAll(".hero-headline, .sidebar-headline").forEach((el) => {
+    if (!el.classList.contains("hidden")) tidyHeadline(el);
+  });
+}
+
+function setHeadline(selector, value) {
+  const el = $(selector);
+  if (!el) return;
+  const parts = headlineParts(value);
+  el.replaceChildren();
+  if (parts.length === 0) {
+    el.classList.add("hidden");
+    return;
+  }
+
+  parts.forEach((part, index) => {
+    const item = document.createElement("span");
+    item.className = "headline-part";
+    item.textContent = part;
+    el.append(item);
+    if (index < parts.length - 1) {
+      const separator = document.createElement("span");
+      separator.className = "headline-sep";
+      separator.setAttribute("aria-hidden", "true");
+      separator.textContent = "·";
+      el.append(separator);
+    }
+  });
+  el.classList.remove("hidden");
+  tidyHeadline(el);
+}
+
 function renderResume(data) {
   const name = isNonEmpty(data.name) ? data.name.trim() : "John Garrett";
   document.title = `Home · ${name}`;
@@ -60,8 +129,8 @@ function renderResume(data) {
   if (nameEl) nameEl.textContent = name;
   if (sidebarName) sidebarName.textContent = name;
 
-  setOptionalText("#person-headline", data.headline);
-  setOptionalText("#sidebar-headline", data.headline);
+  setHeadline("#person-headline", data.headline);
+  setHeadline("#sidebar-headline", data.headline);
 
   const summaryEl = $("#person-summary");
   const aboutBand = $("#about-band");
@@ -670,7 +739,13 @@ async function initBooks() {
 
 const page = document.body.dataset.page;
 initChrome();
-if (page === "resume") initResume();
+if (page === "resume") {
+  initResume();
+  window.addEventListener("resize", tidyHeadlines);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(tidyHeadlines);
+  }
+}
 if (page === "projects") {
   initProjects();
   initBooks();

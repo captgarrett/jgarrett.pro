@@ -31,7 +31,12 @@ Leave unused optional fields as empty strings, or omit them. Do not put secrets 
 ```json
 {
   "name": "John Garrett",
-  "headline": "Optional short headline",
+  "headline": [
+    "Systems Thinker",
+    "AI Enthusiast",
+    "Insatiably Curious Nerd",
+    "Intrapreneur"
+  ],
   "summary": "Optional short summary",
   "heroImage": "",
   "headshot": "",
@@ -50,6 +55,8 @@ Leave unused optional fields as empty strings, or omit them. Do not put secrets 
 ```
 
 List roles **newest first**. The CV page shows every role, grouped by employer. `bullets` is optional; omit it or use an empty list when a role has no bullet points.
+
+`headline` is the line under the name in the home-page hero and profile sidebar. Use a list of short descriptors, in the order they should appear. The page joins them with a middle dot. A single string still works if you want one headline instead of a list. An empty string or empty list hides the headline.
 
 Optional home-page fields render only when filled in:
 
