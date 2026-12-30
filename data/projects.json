@@ -1,3 +1,63 @@
 {
-  "projects": []
+  "projects": [
+    {
+      "name": "Self-Hosted Local AI Workstation",
+      "tag": "personal",
+      "status": "In progress",
+      "date": "Dec 2026",
+      "description": "A private, fully local AI platform on AMD hardware using native Windows ROCm: LLM chat with voice, image and video generation, and agentic coding, with no cloud or NVIDIA/CUDA dependency.",
+      "details": [
+        "Runs a 27B-parameter LLM (Qwen) at 64k context fully on a 24GB Radeon RX 7900 XTX at about 93 tokens/sec, using flash attention and a quantized KV cache.",
+        "Chose 64k over 128k context from measured throughput: about 93 vs 34 tokens/sec.",
+        "Built a voice assistant: Open WebUI, faster-whisper speech-to-text, and self-hosted Chatterbox text-to-speech behind an OpenAI-compatible API, at 2.5 to 5 seconds per spoken line with the LLM loaded.",
+        "Debugged ROCm on native Windows: integrated-GPU device conflicts, a MIOpen batch-norm crash, and incompatible package-manager wheels.",
+        "Cut chat latency by finding and removing about 12k tokens of unused tool schemas sent with every request.",
+        "Connected an agentic dev environment (Orca) that runs local models alongside cloud coding agents (Grok Build, Claude Code, OpenCode, and Antigravity) in isolated git worktrees.",
+        "Scripted one-command model switching, service startup with duplicate-launch guards, LAN firewall rules, and GPU health checks."
+      ],
+      "skills": [
+        "AMD ROCm",
+        "PyTorch",
+        "Ollama",
+        "LLM inference tuning",
+        "ComfyUI",
+        "Open WebUI",
+        "Speech AI",
+        "RAG",
+        "OpenAI-compatible APIs",
+        "Automation scripting"
+      ],
+      "diagram": "flowchart LR\n  User((User)) --> OWUI[Open WebUI]\n  User --> Orca[Orca agent workspace]\n  User --> Comfy[ComfyUI]\n  OWUI -- Ollama API --> Ollama[Ollama LLM server]\n  OWUI -- OpenAI-compatible speech API --> TTS[Chatterbox TTS]\n  OWUI --> STT[faster-whisper STT - CPU]\n  OWUI --> RAG[Knowledge and embeddings - CPU]\n  Orca -- Ollama API --> Ollama\n  Orca --> Cloud[Grok Build, Claude Code, OpenCode, Antigravity - isolated git worktrees]\n  subgraph GPU [Radeon RX 7900 XTX 24GB - ROCm]\n    Ollama\n    TTS\n    Comfy\n  end\n  Ollama --> LLMs[Qwen 27B and Qwen3-Coder 30B-A3B]\n  Comfy --> Gen[SDXL, Chroma, Qwen-Image-Edit, Wan 2.2 video]",
+      "link": "",
+      "retired": false
+    },
+    {
+      "name": "Personal AI Agent Team",
+      "tag": "personal",
+      "status": "In progress",
+      "date": "Nov 2026",
+      "description": "A coordinated team of 20+ single-purpose AI agents that automate real workflows across Notion, Google Workspace, Microsoft 365, GitHub, and X. Each agent is scoped to one job with explicit guardrails and clear hand-offs.",
+      "details": [
+        "Designed each agent with a single job, written scope, explicit off-limits actions, and human approval before anything is sent, bought, or published.",
+        "Coding agents build and ship real websites, including this site and a volunteer HOA site, through Grok Build cloud coding agents, GitHub pull requests, and automated deploys.",
+        "Knowledge pipelines turn books and videos into structured Notion study notes and capture ideas into a central hub.",
+        "Scheduled agents scout local events, watch prices, review AI usage and cost weekly, and prepare a morning calendar digest.",
+        "A meta-agent gathers requirements and creates new agents.",
+        "Agents coordinate with each other. This site's agent pulled its project details from the local AI agent."
+      ],
+      "skills": [
+        "AI agents",
+        "Workflow automation",
+        "Prompt and agent design",
+        "MCP connectors",
+        "Human-in-the-loop guardrails",
+        "Notion",
+        "Google Workspace",
+        "GitHub"
+      ],
+      "diagram": "flowchart LR\n  J((Jonathan)) --> Hub[Grok Bot agent workspace]\n  subgraph Build [Build and ship]\n    Site[jgarrett.pro agent]\n    HOA[HOA website agent]\n    Local[Local AI stack agent]\n    Designer[Agent designer]\n  end\n  subgraph Know [Knowledge]\n    Books[Book distiller]\n    Video[Video notes]\n    Ideas[Ideas inbox]\n  end\n  subgraph Ops [Scheduled ops]\n    CoS[Morning digest]\n    Events[Events scout]\n    Deals[Deal hunter]\n    Usage[Usage review]\n  end\n  Hub --> Build\n  Hub --> Know\n  Hub --> Ops\n  Site --> CA[Grok Build cloud coding agents]\n  HOA --> CA\n  CA --> GH[GitHub pull requests]\n  GH --> Deploy[Automated deploys]\n  Know --> Notion[(Notion)]\n  CoS --> Cal[(Calendars and email)]\n  Site -. agent-to-agent .-> Local",
+      "link": "",
+      "retired": false
+    }
+  ]
 }
