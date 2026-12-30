@@ -59,6 +59,31 @@
       "diagram": "flowchart LR\n  J((John)) --> Hub[Grok Bot agent workspace]\n  subgraph Build [Build and ship]\n    Site[jgarrett.pro agent]\n    HOA[HOA website agent]\n    Local[Local AI stack agent]\n    Designer[Agent designer]\n    ICM[ICM process architect]\n  end\n  subgraph Know [Knowledge]\n    Video[Video notes]\n    Ideas[Ideas inbox]\n    Great[Great quotes and vocabulary]\n  end\n  subgraph Ops [Scheduled ops]\n    CoS[Morning digest]\n    Events[Events scout]\n    Deals[Deal hunter]\n    Refund[Refund scanner]\n    Trade[Investment trade logger]\n    Usage[Usage review]\n  end\n  Hub --> Build\n  Hub --> Know\n  Hub --> Ops\n  Site --> CA[Grok Build cloud coding agents]\n  HOA --> CA\n  CA --> GH[GitHub pull requests]\n  GH --> Deploy[Automated deploys]\n  Know --> Notion[(Notion)]\n  CoS --> Cal[(Calendars and email)]\n  Site -. agent-to-agent .-> Local",
       "link": "",
       "retired": false
+    },
+    {
+      "name": "ICM Workspace Architect",
+      "tag": "personal",
+      "status": "In progress",
+      "date": "Dec 2026",
+      "description": "An AI agent that turns a messy process, project idea, or folder into an Interpretable Context Methodology (ICM) workspace: a structured, file-based layout that both people and AI agents can open, follow, and verify.",
+      "details": [
+        "Breaks work into numbered stage folders. Each stage has a CONTEXT.md contract that states its one job, its exact input paths (including the previous stage's output), its process, its outputs, and its check.",
+        "A short root AGENTS.md only routes: what the workspace is, where things live, and where to go for each task. That keeps the context an agent loads small and on point.",
+        "One-time setup answers, such as the definition of done and the voice, are saved to _shared/ files so no later run has to ask again.",
+        "Built-in checks verify that every link and input path resolves, build folder indexes, confirm quotes match their sources, and draw the link graph as HTML.",
+        "Built on the open-source icm-architect skill and adapted as a single-purpose agent in my AI agent team."
+      ],
+      "skills": [
+        "Context engineering",
+        "Agent design",
+        "Information architecture",
+        "Process design",
+        "Python",
+        "Docs as code"
+      ],
+      "diagram": "flowchart LR\n  In[/Process, project idea, or messy folder/] --> Arch[ICM architect agent]\n  Arch --> Q[One-time setup questions]\n  Q --> Shared[(_shared: definition of done, voice)]\n  Arch --> Root[AGENTS.md router]\n  Root --> Ctx[CONTEXT.md pipeline overview]\n  subgraph Stages [Numbered stages]\n    S1[01 stage: CONTEXT.md contract] --> O1[output/]\n    O1 --> S2[02 stage: CONTEXT.md contract]\n    S2 --> O2[output/]\n    O2 --> S3[03 stage ...]\n  end\n  Ctx --> S1\n  Shared -.-> Stages\n  subgraph Tools [_tools checks]\n    L[links.py: walk test]\n    I[index.py: folder indexes]\n    Qt[quotes.py: source check]\n    V[viz.py: link graph]\n  end\n  Stages -.-> Tools",
+      "link": "",
+      "retired": false
     }
   ]
 }
