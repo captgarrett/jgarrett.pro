@@ -486,6 +486,10 @@ main {
   font-size: 1.15rem;
 }
 
+.project .tag {
+  margin-top: 0.7rem;
+}
+
 .project p {
   margin: 0.7rem 0 0;
 }

@@ -7,10 +7,11 @@ There is no backend. Page content lives in JSON files under `data/`. Adding a ro
 ## Pages
 
 - **CV** (`index.html`) — name, optional headline and summary, and professional experience grouped by employer
-- **What I'm Up To** (`up-to.html`) — professional development projects, personal projects, and recommended books
+- **What I'm Up To** (`up-to.html`) — current projects, each tagged Personal or Professional
 - **Certifications** (`certifications.html`) — certifications, newest first
+- **Recommended Books** (`books.html`) — recommended books, with sort and filters
 
-Top navigation links Home, What I'm Up To, and Certifications. `books.html` redirects to the Recommended Books section on `up-to.html`.
+Top navigation links Home, What I'm Up To, Certifications, and Recommended Books.
 
 ## Preview locally
 
@@ -78,14 +79,15 @@ Optional home-page fields render only when filled in:
       "status": "Optional status",
       "date": "Optional date",
       "link": "https://example.com",
-      "category": "professional-development",
+      "tag": "professional",
       "retired": false
     }
   ]
 }
 ```
 
-- `category` assigns the project to a section on What I'm Up To. Allowed values are `professional-development` and `personal`.
+- `tag` labels the project on What I'm Up To. Allowed values are `personal` and `professional`. The page shows those as Personal and Professional.
+- Older entries that use `category` still work: `personal` maps to Personal, and `professional-development` maps to Professional. Prefer `tag` for new entries.
 - Set `"retired": true` to hide a project from the page without deleting it.
 
 ### `data/certifications.json`
@@ -129,7 +131,7 @@ Optional home-page fields render only when filled in:
 - `cover` can be a path in this repository or a full image URL. Put image files in `assets/covers/`.
 - `audible` is optional. Omit it or leave it empty to show the book without an Audible link.
 
-Recommended Books appears on `up-to.html`. Visitors can sort titles alphabetically and filter by category and by tier. Those filters combine.
+Recommended Books is its own page. Visitors can sort titles alphabetically and filter by category and by tier. Those filters combine. An old link to `up-to.html#recommended-books` goes to `books.html`.
 
 ## GitHub Pages
 
