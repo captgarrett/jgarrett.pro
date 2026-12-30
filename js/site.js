@@ -511,8 +511,10 @@ function booksOnList(books, list) {
   return books.filter((book) => bookList(book) === list);
 }
 
-function listFromHash() {
-  return location.hash === "#bookshelf" ? "shelf" : "read";
+function listFromHash(fallback = "read") {
+  if (location.hash === "#bookshelf") return "shelf";
+  if (location.hash === "#read") return "read";
+  return fallback;
 }
 
 function bookMatches(book, category, tier, list) {
@@ -886,7 +888,10 @@ async function initBooks() {
       });
     };
 
+    let currentList = listFromHash();
+
     const showList = (list, updateHash) => {
+      currentList = list;
       const current = booksOnList(books, list);
       fillSelect($("#category"), uniqueCategories(current), "All categories");
       if (list !== "read") $("#tier").value = "";
@@ -899,14 +904,26 @@ async function initBooks() {
     };
 
     updateCounts();
-    $("#sort").addEventListener("change", () => renderBooks(books, listFromHash()));
-    $("#category").addEventListener("change", () => renderBooks(books, listFromHash()));
-    $("#tier").addEventListener("change", () => renderBooks(books, listFromHash()));
+    $("#sort").addEventListener("change", () => renderBooks(books, currentList));
+    $("#category").addEventListener("change", () => renderBooks(books, currentList));
+    $("#tier").addEventListener("change", () => renderBooks(books, currentList));
     document.querySelectorAll("#list-switch [role='tab']").forEach((tab) => {
       tab.addEventListener("click", () => showList(tab.dataset.list, true));
+      tab.addEventListener("keydown", (event) => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        event.preventDefault();
+        const nextList =
+          event.key === "ArrowLeft" || event.key === "Home" ? "read" : "shelf";
+        showList(nextList, true);
+        document.querySelector(`#list-switch [data-list="${nextList}"]`).focus();
+      });
     });
-    window.addEventListener("hashchange", () => showList(listFromHash(), false));
-    showList(listFromHash(), location.hash === "#read" || location.hash === "#bookshelf");
+    window.addEventListener("hashchange", () => {
+      if (location.hash === "#read" || location.hash === "#bookshelf") {
+        showList(listFromHash(currentList), false);
+      }
+    });
+    showList(currentList, location.hash === "#read" || location.hash === "#bookshelf");
   } catch (error) {
     showError(grid);
   }
