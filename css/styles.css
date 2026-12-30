@@ -500,9 +500,12 @@ main {
 }
 
 .project .tag {
-  display: flex;
+  display: inline-flex;
   width: fit-content;
+  max-width: 100%;
   margin-top: 0.7rem;
+  white-space: normal;
+  line-height: 1.35;
 }
 
 .project-skills {

@@ -560,7 +560,7 @@ function projectTagLabel(project) {
   const raw = String(project.tag || project.category || "")
     .trim()
     .toLowerCase();
-  if (raw === "personal") return "Personal";
+  if (raw === "personal") return "Personal-Continuing Education";
   if (raw === "professional" || raw === "professional-development") {
     return "Professional";
   }

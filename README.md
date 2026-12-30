@@ -7,7 +7,7 @@ There is no backend. Page content lives in JSON files under `data/`. Adding a ro
 ## Pages
 
 - **CV** (`index.html`) — name, optional headline and summary, and professional experience grouped by employer
-- **What I'm Up To** (`up-to.html`) — current projects, each tagged Personal or Professional, with optional skills, highlights, and architecture diagrams
+- **What I'm Up To** (`up-to.html`) — current projects, each tagged Personal-Continuing Education or Professional, with optional skills, highlights, and architecture diagrams
 - **Certifications** (`certifications.html`) — certifications, newest first
 - **Reading List** (`books.html`) — books, with sort and filters
 
@@ -92,9 +92,9 @@ Optional home-page fields render only when filled in:
 }
 ```
 
-- `tag` labels the project on What I'm Up To. Allowed values are `personal` and `professional`. The page shows those as Personal and Professional.
-- Older entries that use `category` still work: `personal` maps to Personal, and `professional-development` maps to Professional. Prefer `tag` for new entries.
-- `skills` is an optional list of short strings. The card shows them as small tags under the Personal or Professional label.
+- `tag` labels the project on What I'm Up To. Allowed values are `personal` and `professional`. The page shows those as Personal-Continuing Education and Professional.
+- Older entries that use `category` still work: `personal` maps to Personal-Continuing Education, and `professional-development` maps to Professional. Prefer `tag` for new entries.
+- `skills` is an optional list of short strings. The card shows them as small tags under the Personal-Continuing Education or Professional label.
 - `details` is an optional list of short bullet strings, such as highlights or outcomes. The card shows them under the description.
 - `diagram` is an optional Mermaid definition string. When it is filled in, the card shows an Architecture toggle. Opening that toggle loads Mermaid the first time and renders the diagram. If rendering fails, the card shows the raw diagram text. A card with a diagram spans the full width on desktop. On a phone, a wide diagram keeps its size and the card scrolls sideways.
 - Set `"retired": true` to hide a project from the page without deleting it.
