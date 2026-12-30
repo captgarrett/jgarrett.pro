@@ -500,22 +500,39 @@ function appendBookToggle(id, label, fillPanel) {
   return { toggle, panel };
 }
 
-function bookMatches(book, category, tier) {
+function bookList(book) {
+  const list = String(book.list || "").trim().toLowerCase();
+  if (list === "shelf") return "shelf";
+  if (list === "read") return "read";
+  return TIERS.includes(String(book.tier || "").toUpperCase()) ? "read" : "shelf";
+}
+
+function booksOnList(books, list) {
+  return books.filter((book) => bookList(book) === list);
+}
+
+function listFromHash() {
+  return location.hash === "#bookshelf" ? "shelf" : "read";
+}
+
+function bookMatches(book, category, tier, list) {
   const categories = Array.isArray(book.categories)
     ? book.categories.map((tag) => String(tag).trim())
     : [];
   const categoryOk = !category || categories.includes(category);
-  const tierOk = !tier || String(book.tier || "").toUpperCase() === tier;
+  const tierOk =
+    list !== "read" || !tier || String(book.tier || "").toUpperCase() === tier;
   return categoryOk && tierOk;
 }
 
-function renderBooks(books) {
+function renderBooks(books, list) {
   const grid = $("#books");
   const sort = $("#sort").value;
   const category = $("#category").value;
-  const tier = $("#tier").value;
+  const tier = list === "read" ? $("#tier").value : "";
+  const listed = booksOnList(books, list);
 
-  let visible = books.filter((book) => bookMatches(book, category, tier));
+  let visible = listed.filter((book) => bookMatches(book, category, tier, list));
   if (sort === "alpha") {
     visible = [...visible].sort((a, b) =>
       String(a.title || "").localeCompare(String(b.title || ""), undefined, {
@@ -525,6 +542,7 @@ function renderBooks(books) {
   }
 
   if (books.length === 0) {
+    $("#list-switch").classList.add("hidden");
     $("#filters").classList.add("hidden");
     showEmpty(
       grid,
@@ -534,13 +552,29 @@ function renderBooks(books) {
     return;
   }
 
-  $("#filters").classList.remove("hidden");
+  $("#list-switch").classList.remove("hidden");
+  $("#filters").classList.toggle("hidden", listed.length === 0);
+  $("#filters").classList.toggle("filters-shelf", list === "shelf");
+  $("#tier-filter").classList.toggle("hidden", list !== "read");
+
+  if (listed.length === 0) {
+    showEmpty(
+      grid,
+      list === "shelf" ? "No books on the shelf yet" : "No rated books yet",
+      list === "shelf"
+        ? "Books bought but not read yet will appear here."
+        : "Finished books will appear here once they are rated."
+    );
+    return;
+  }
 
   if (visible.length === 0) {
     showEmpty(
       grid,
       "No matching books",
-      "Try a different category or tier, or clear the filters."
+      list === "shelf"
+        ? "Try a different category, or clear the filter."
+        : "Try a different category or tier, or clear the filters."
     );
     return;
   }
@@ -554,6 +588,8 @@ function renderBooks(books) {
     cover.className = "book-cover";
     cover.alt = isNonEmpty(book.title) ? `Cover of ${book.title.trim()}` : "Book cover";
     cover.src = isNonEmpty(book.cover) ? book.cover.trim() : "assets/cover-placeholder.svg";
+    cover.loading = "lazy";
+    cover.decoding = "async";
     cover.addEventListener("error", () => {
       cover.src = "assets/cover-placeholder.svg";
     });
@@ -573,7 +609,7 @@ function renderBooks(books) {
     const meta = document.createElement("div");
     meta.className = "book-meta";
     const bookTier = String(book.tier || "").toUpperCase();
-    if (TIERS.includes(bookTier)) {
+    if (list === "read" && TIERS.includes(bookTier)) {
       const badge = document.createElement("span");
       badge.className = `tag tier-badge tier-${bookTier}`;
       badge.textContent = `${bookTier} Tier`;
@@ -828,17 +864,49 @@ async function initBooks() {
   try {
     const data = await loadJson("data/books.json");
     const books = Array.isArray(data.books) ? data.books : [];
-    fillSelect($("#category"), uniqueCategories(books), "All categories");
     fillSelect($("#tier"), TIERS, "All tiers");
     [...$("#tier").options].forEach((option) => {
       if (option.value) option.textContent = `${option.value} Tier`;
     });
 
-    const rerender = () => renderBooks(books);
-    $("#sort").addEventListener("change", rerender);
-    $("#category").addEventListener("change", rerender);
-    $("#tier").addEventListener("change", rerender);
-    rerender();
+    const updateCounts = () => {
+      document.querySelector('[data-count="read"]').textContent = String(
+        booksOnList(books, "read").length
+      );
+      document.querySelector('[data-count="shelf"]').textContent = String(
+        booksOnList(books, "shelf").length
+      );
+    };
+
+    const syncTabs = (list) => {
+      document.querySelectorAll("#list-switch [role='tab']").forEach((tab) => {
+        const selected = tab.dataset.list === list;
+        tab.setAttribute("aria-selected", selected ? "true" : "false");
+        tab.tabIndex = selected ? 0 : -1;
+      });
+    };
+
+    const showList = (list, updateHash) => {
+      const current = booksOnList(books, list);
+      fillSelect($("#category"), uniqueCategories(current), "All categories");
+      if (list !== "read") $("#tier").value = "";
+      syncTabs(list);
+      if (updateHash) {
+        const hash = list === "shelf" ? "#bookshelf" : "#read";
+        if (location.hash !== hash) history.replaceState(null, "", hash);
+      }
+      renderBooks(books, list);
+    };
+
+    updateCounts();
+    $("#sort").addEventListener("change", () => renderBooks(books, listFromHash()));
+    $("#category").addEventListener("change", () => renderBooks(books, listFromHash()));
+    $("#tier").addEventListener("change", () => renderBooks(books, listFromHash()));
+    document.querySelectorAll("#list-switch [role='tab']").forEach((tab) => {
+      tab.addEventListener("click", () => showList(tab.dataset.list, true));
+    });
+    window.addEventListener("hashchange", () => showList(listFromHash(), false));
+    showList(listFromHash(), location.hash === "#read" || location.hash === "#bookshelf");
   } catch (error) {
     showError(grid);
   }

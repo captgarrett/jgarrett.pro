@@ -119,6 +119,7 @@ Optional home-page fields render only when filled in:
       "author": "Author name",
       "cover": "assets/covers/book-title.jpg",
       "audible": "https://www.audible.com/pd/example",
+      "list": "read",
       "tier": "A",
       "categories": ["Category one", "Category two"],
       "type": "nonfiction",
@@ -130,8 +131,9 @@ Optional home-page fields render only when filled in:
 }
 ```
 
-- `tier` must be one of `S`, `A`, `B`, `C`, `D`, or `F`. The reading list shows that rating as a tag such as `S Tier`.
-- `categories` is a list of one or more tags. Filter options on the reading list are built from the tags present in this file.
+- `list` is `read` for Read & Rated, or `shelf` for The Bookshelf. Read & Rated is the default view. `#read` and `#bookshelf` open the matching list.
+- `tier` is required for a `read` book and must be one of `S`, `A`, `B`, `C`, `D`, or `F`. The reading list shows that rating as a tag such as `S Tier`. Shelf books have no tier tag, and any tier on a shelf book is ignored.
+- `categories` is a list of one or more tags. Filter options come from the books in the list currently shown.
 - `cover` can be a path in this repository or a full image URL. Put image files in `assets/covers/`.
 - `audible` is optional. Omit it or leave it empty to show the book without an Audible link.
 - `notes` is optional plain text. When it is filled in, the card shows a My notes toggle. Separate paragraphs with a blank line. Omit `notes` or leave it empty to hide the toggle.
@@ -140,7 +142,7 @@ Optional home-page fields render only when filled in:
 - `summary` is an optional one-sentence string for a fiction book. When `type` is `fiction` and the summary is filled in, the card shows a Summary toggle.
 - Each toggle appears only when its own content is filled in, and the toggles open and close independently.
 
-The Reading List is its own page at `books.html`. Visitors can sort titles alphabetically and filter by category and by tier. Those filters combine. An old link to `up-to.html#recommended-books` goes to `books.html`.
+The Reading List is its own page at `books.html`. It has two lists: Read & Rated for finished books, and The Bookshelf for books bought but not read yet. Visitors can sort titles alphabetically and filter by category on either list. The tier filter appears only on Read & Rated, and the category and tier filters combine. An old link to `up-to.html#recommended-books` goes to `books.html`.
 
 ## GitHub Pages
 

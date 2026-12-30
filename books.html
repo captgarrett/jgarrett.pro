@@ -31,6 +31,14 @@
       </section>
       <section class="band band-white" style="padding-top: 0">
         <div class="wrap">
+          <div id="list-switch" class="list-switch hidden" role="tablist" aria-label="Reading lists">
+            <button type="button" role="tab" id="tab-read" data-list="read" aria-selected="true" aria-controls="books">
+              Read &amp; Rated <span class="list-count" data-count="read">0</span>
+            </button>
+            <button type="button" role="tab" id="tab-shelf" data-list="shelf" aria-selected="false" aria-controls="books">
+              The Bookshelf <span class="list-count" data-count="shelf">0</span>
+            </button>
+          </div>
           <form id="filters" class="card filters hidden" aria-label="Book filters">
             <div class="filter-row">
               <label for="sort">Sort</label>
@@ -45,7 +53,7 @@
                 <option value="">All categories</option>
               </select>
             </div>
-            <div class="filter-row">
+            <div class="filter-row" id="tier-filter">
               <label for="tier">Tier</label>
               <select id="tier" name="tier">
                 <option value="">All tiers</option>
