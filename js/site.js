@@ -466,6 +466,40 @@ function bookNoteParagraphs(notes) {
     .filter(Boolean);
 }
 
+function bookKeyPoints(book) {
+  if (!Array.isArray(book.keyPoints)) return [];
+  return book.keyPoints
+    .map((point) => (typeof point === "string" ? point.trim() : ""))
+    .filter(Boolean);
+}
+
+function appendBookToggle(id, label, fillPanel) {
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "notes-toggle";
+  toggle.setAttribute("aria-expanded", "false");
+  toggle.setAttribute("aria-controls", id);
+  toggle.append(label);
+  const chevron = document.createElement("span");
+  chevron.className = "notes-chevron";
+  chevron.setAttribute("aria-hidden", "true");
+  toggle.append(chevron);
+
+  const panel = document.createElement("div");
+  panel.className = "book-notes";
+  panel.id = id;
+  panel.hidden = true;
+  fillPanel(panel);
+
+  toggle.addEventListener("click", () => {
+    const expanded = toggle.getAttribute("aria-expanded") === "true";
+    toggle.setAttribute("aria-expanded", expanded ? "false" : "true");
+    panel.hidden = expanded;
+  });
+
+  return { toggle, panel };
+}
+
 function bookMatches(book, category, tier) {
   const categories = Array.isArray(book.categories)
     ? book.categories.map((tag) => String(tag).trim())
@@ -565,37 +599,62 @@ function renderBooks(books) {
       body.append(link);
     }
 
+    const bookIndex = grid.childElementCount;
+    const toggles = document.createElement("div");
+    toggles.className = "book-toggles";
+    const panels = [];
+
     const paragraphs = bookNoteParagraphs(book.notes);
     if (paragraphs.length > 0) {
-      const notesId = `book-notes-${grid.childElementCount}`;
-      const toggle = document.createElement("button");
-      toggle.type = "button";
-      toggle.className = "notes-toggle";
-      toggle.setAttribute("aria-expanded", "false");
-      toggle.setAttribute("aria-controls", notesId);
-      toggle.append("My notes");
-      const chevron = document.createElement("span");
-      chevron.className = "notes-chevron";
-      chevron.setAttribute("aria-hidden", "true");
-      toggle.append(chevron);
+      const notesToggle = appendBookToggle(
+        `book-notes-${bookIndex}`,
+        "My notes",
+        (panel) => {
+          for (const paragraph of paragraphs) {
+            const text = document.createElement("p");
+            text.textContent = paragraph;
+            panel.append(text);
+          }
+        }
+      );
+      toggles.append(notesToggle.toggle);
+      panels.push(notesToggle.panel);
+    }
 
-      const notes = document.createElement("div");
-      notes.className = "book-notes";
-      notes.id = notesId;
-      notes.hidden = true;
-      for (const paragraph of paragraphs) {
-        const text = document.createElement("p");
-        text.textContent = paragraph;
-        notes.append(text);
-      }
+    const bookType = String(book.type || "").trim().toLowerCase();
+    const keyPoints = bookKeyPoints(book);
+    if (bookType === "nonfiction" && keyPoints.length > 0) {
+      const pointsToggle = appendBookToggle(
+        `book-points-${bookIndex}`,
+        "Key points",
+        (panel) => {
+          const list = document.createElement("ul");
+          for (const point of keyPoints) {
+            const item = document.createElement("li");
+            item.textContent = point;
+            list.append(item);
+          }
+          panel.append(list);
+        }
+      );
+      toggles.append(pointsToggle.toggle);
+      panels.push(pointsToggle.panel);
+    } else if (bookType === "fiction" && isNonEmpty(book.summary)) {
+      const summaryToggle = appendBookToggle(
+        `book-summary-${bookIndex}`,
+        "Summary",
+        (panel) => {
+          const text = document.createElement("p");
+          text.textContent = book.summary.trim();
+          panel.append(text);
+        }
+      );
+      toggles.append(summaryToggle.toggle);
+      panels.push(summaryToggle.panel);
+    }
 
-      toggle.addEventListener("click", () => {
-        const expanded = toggle.getAttribute("aria-expanded") === "true";
-        toggle.setAttribute("aria-expanded", expanded ? "false" : "true");
-        notes.hidden = expanded;
-      });
-
-      body.append(toggle, notes);
+    if (toggles.childElementCount > 0) {
+      body.append(toggles, ...panels);
     }
 
     article.append(cover, body);

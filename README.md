@@ -121,7 +121,10 @@ Optional home-page fields render only when filled in:
       "audible": "https://www.audible.com/pd/example",
       "tier": "A",
       "categories": ["Category one", "Category two"],
-      "notes": "Optional notes.\n\nA blank line starts another paragraph."
+      "type": "nonfiction",
+      "notes": "Optional notes.\n\nA blank line starts another paragraph.",
+      "keyPoints": ["Short point one", "Short point two"],
+      "summary": ""
     }
   ]
 }
@@ -132,6 +135,10 @@ Optional home-page fields render only when filled in:
 - `cover` can be a path in this repository or a full image URL. Put image files in `assets/covers/`.
 - `audible` is optional. Omit it or leave it empty to show the book without an Audible link.
 - `notes` is optional plain text. When it is filled in, the card shows a My notes toggle. Separate paragraphs with a blank line. Omit `notes` or leave it empty to hide the toggle.
+- `type` is `fiction` or `nonfiction`. It only chooses which extra toggle to show. It is not displayed as a tag and it is not a filter.
+- `keyPoints` is an optional list of short strings for a nonfiction book. When `type` is `nonfiction` and the list has entries, the card shows a Key points toggle with a bulleted list.
+- `summary` is an optional one-sentence string for a fiction book. When `type` is `fiction` and the summary is filled in, the card shows a Summary toggle.
+- Each toggle appears only when its own content is filled in, and the toggles open and close independently.
 
 The Reading List is its own page at `books.html`. Visitors can sort titles alphabetically and filter by category and by tier. Those filters combine. An old link to `up-to.html#recommended-books` goes to `books.html`.
 
