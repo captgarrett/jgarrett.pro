@@ -55,7 +55,7 @@
         "Google Workspace",
         "GitHub"
       ],
-      "diagram": "flowchart LR\n  J((Jonathan)) --> Hub[Grok Bot agent workspace]\n  subgraph Build [Build and ship]\n    Site[jgarrett.pro agent]\n    HOA[HOA website agent]\n    Local[Local AI stack agent]\n    Designer[Agent designer]\n  end\n  subgraph Know [Knowledge]\n    Books[Book distiller]\n    Video[Video notes]\n    Ideas[Ideas inbox]\n  end\n  subgraph Ops [Scheduled ops]\n    CoS[Morning digest]\n    Events[Events scout]\n    Deals[Deal hunter]\n    Usage[Usage review]\n  end\n  Hub --> Build\n  Hub --> Know\n  Hub --> Ops\n  Site --> CA[Grok Build cloud coding agents]\n  HOA --> CA\n  CA --> GH[GitHub pull requests]\n  GH --> Deploy[Automated deploys]\n  Know --> Notion[(Notion)]\n  CoS --> Cal[(Calendars and email)]\n  Site -. agent-to-agent .-> Local",
+      "diagram": "flowchart LR\n  J((John)) --> Hub[Grok Bot agent workspace]\n  subgraph Build [Build and ship]\n    Site[jgarrett.pro agent]\n    HOA[HOA website agent]\n    Local[Local AI stack agent]\n    Designer[Agent designer]\n  end\n  subgraph Know [Knowledge]\n    Books[Book distiller]\n    Video[Video notes]\n    Ideas[Ideas inbox]\n  end\n  subgraph Ops [Scheduled ops]\n    CoS[Morning digest]\n    Events[Events scout]\n    Deals[Deal hunter]\n    Usage[Usage review]\n  end\n  Hub --> Build\n  Hub --> Know\n  Hub --> Ops\n  Site --> CA[Grok Build cloud coding agents]\n  HOA --> CA\n  CA --> GH[GitHub pull requests]\n  GH --> Deploy[Automated deploys]\n  Know --> Notion[(Notion)]\n  CoS --> Cal[(Calendars and email)]\n  Site -. agent-to-agent .-> Local",
       "link": "",
       "retired": false
     }
