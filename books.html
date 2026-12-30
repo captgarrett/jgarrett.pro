@@ -39,6 +39,17 @@
               The Bookshelf <span class="list-count" data-count="shelf">0</span>
             </button>
           </div>
+          <div id="type-switch" class="type-switch hidden" role="group" aria-label="Book type">
+            <button type="button" data-type="" aria-pressed="true">
+              All <span class="list-count" data-type-count="all">0</span>
+            </button>
+            <button type="button" data-type="fiction" aria-pressed="false">
+              Fiction <span class="list-count" data-type-count="fiction">0</span>
+            </button>
+            <button type="button" data-type="nonfiction" aria-pressed="false">
+              Nonfiction <span class="list-count" data-type-count="nonfiction">0</span>
+            </button>
+          </div>
           <form id="filters" class="card filters hidden" aria-label="Book filters">
             <div class="filter-row">
               <label for="sort">Sort</label>

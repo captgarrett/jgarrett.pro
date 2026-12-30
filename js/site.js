@@ -517,24 +517,35 @@ function listFromHash(fallback = "read") {
   return fallback;
 }
 
-function bookMatches(book, category, tier, list) {
+function bookType(book) {
+  const type = String(book.type || "").trim().toLowerCase();
+  return type === "fiction" || type === "nonfiction" ? type : "";
+}
+
+function booksOfType(books, type) {
+  if (!type) return books;
+  return books.filter((book) => bookType(book) === type);
+}
+
+function bookMatches(book, category, tier, list, type) {
   const categories = Array.isArray(book.categories)
     ? book.categories.map((tag) => String(tag).trim())
     : [];
   const categoryOk = !category || categories.includes(category);
   const tierOk =
     list !== "read" || !tier || String(book.tier || "").toUpperCase() === tier;
-  return categoryOk && tierOk;
+  const typeOk = !type || bookType(book) === type;
+  return categoryOk && tierOk && typeOk;
 }
 
-function renderBooks(books, list) {
+function renderBooks(books, list, type) {
   const grid = $("#books");
   const sort = $("#sort").value;
   const category = $("#category").value;
   const tier = list === "read" ? $("#tier").value : "";
   const listed = booksOnList(books, list);
 
-  let visible = listed.filter((book) => bookMatches(book, category, tier, list));
+  let visible = listed.filter((book) => bookMatches(book, category, tier, list, type));
   if (sort === "alpha") {
     visible = [...visible].sort((a, b) =>
       String(a.title || "").localeCompare(String(b.title || ""), undefined, {
@@ -545,6 +556,7 @@ function renderBooks(books, list) {
 
   if (books.length === 0) {
     $("#list-switch").classList.add("hidden");
+    $("#type-switch").classList.add("hidden");
     $("#filters").classList.add("hidden");
     showEmpty(
       grid,
@@ -555,6 +567,7 @@ function renderBooks(books, list) {
   }
 
   $("#list-switch").classList.remove("hidden");
+  $("#type-switch").classList.toggle("hidden", listed.length === 0);
   $("#filters").classList.toggle("hidden", listed.length === 0);
   $("#filters").classList.toggle("filters-shelf", list === "shelf");
   $("#tier-filter").classList.toggle("hidden", list !== "read");
@@ -575,8 +588,8 @@ function renderBooks(books, list) {
       grid,
       "No matching books",
       list === "shelf"
-        ? "Try a different category, or clear the filter."
-        : "Try a different category or tier, or clear the filters."
+        ? "Try a different type or category, or clear the filters."
+        : "Try a different type, category, or tier, or clear the filters."
     );
     return;
   }
@@ -889,24 +902,52 @@ async function initBooks() {
     };
 
     let currentList = listFromHash();
+    let currentType = "";
+
+    const syncType = () => {
+      const listed = booksOnList(books, currentList);
+      document.querySelector('[data-type-count="all"]').textContent = String(listed.length);
+      document.querySelector('[data-type-count="fiction"]').textContent = String(
+        booksOfType(listed, "fiction").length
+      );
+      document.querySelector('[data-type-count="nonfiction"]').textContent = String(
+        booksOfType(listed, "nonfiction").length
+      );
+      document.querySelectorAll("#type-switch button").forEach((button) => {
+        button.setAttribute("aria-pressed", button.dataset.type === currentType ? "true" : "false");
+      });
+    };
+
+    const refreshCategories = () => {
+      const current = booksOfType(booksOnList(books, currentList), currentType);
+      fillSelect($("#category"), uniqueCategories(current), "All categories");
+    };
 
     const showList = (list, updateHash) => {
       currentList = list;
-      const current = booksOnList(books, list);
-      fillSelect($("#category"), uniqueCategories(current), "All categories");
       if (list !== "read") $("#tier").value = "";
       syncTabs(list);
+      syncType();
+      refreshCategories();
       if (updateHash) {
         const hash = list === "shelf" ? "#bookshelf" : "#read";
         if (location.hash !== hash) history.replaceState(null, "", hash);
       }
-      renderBooks(books, list);
+      renderBooks(books, list, currentType);
     };
 
     updateCounts();
-    $("#sort").addEventListener("change", () => renderBooks(books, currentList));
-    $("#category").addEventListener("change", () => renderBooks(books, currentList));
-    $("#tier").addEventListener("change", () => renderBooks(books, currentList));
+    $("#sort").addEventListener("change", () => renderBooks(books, currentList, currentType));
+    $("#category").addEventListener("change", () => renderBooks(books, currentList, currentType));
+    $("#tier").addEventListener("change", () => renderBooks(books, currentList, currentType));
+    document.querySelectorAll("#type-switch button").forEach((button) => {
+      button.addEventListener("click", () => {
+        currentType = button.dataset.type;
+        syncType();
+        refreshCategories();
+        renderBooks(books, currentList, currentType);
+      });
+    });
     document.querySelectorAll("#list-switch [role='tab']").forEach((tab) => {
       tab.addEventListener("click", () => showList(tab.dataset.list, true));
       tab.addEventListener("keydown", (event) => {
@@ -924,6 +965,7 @@ async function initBooks() {
         showList(listFromHash(currentList), false);
       }
     });
+    syncType();
     showList(currentList, location.hash === "#read" || location.hash === "#bookshelf");
   } catch (error) {
     showError(grid);
