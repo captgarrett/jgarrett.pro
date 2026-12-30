@@ -9,9 +9,9 @@ There is no backend. Page content lives in JSON files under `data/`. Adding a ro
 - **CV** (`index.html`) — name, optional headline and summary, and professional experience grouped by employer
 - **What I'm Up To** (`up-to.html`) — current projects, each tagged Personal or Professional
 - **Certifications** (`certifications.html`) — certifications, newest first
-- **Recommended Books** (`books.html`) — recommended books, with sort and filters
+- **Reading List** (`books.html`) — books, with sort and filters
 
-Top navigation links Home, What I'm Up To, Certifications, and Recommended Books.
+Top navigation links Home, What I'm Up To, Certifications, and Reading List.
 
 ## Preview locally
 
@@ -126,12 +126,12 @@ Optional home-page fields render only when filled in:
 }
 ```
 
-- `tier` must be one of `S`, `A`, `B`, `C`, `D`, or `F`.
-- `categories` is a list of one or more tags. Filter options on the books page are built from the tags present in this file.
+- `tier` must be one of `S`, `A`, `B`, `C`, `D`, or `F`. The reading list shows that rating as a tag such as `S Tier`.
+- `categories` is a list of one or more tags. Filter options on the reading list are built from the tags present in this file.
 - `cover` can be a path in this repository or a full image URL. Put image files in `assets/covers/`.
 - `audible` is optional. Omit it or leave it empty to show the book without an Audible link.
 
-Recommended Books is its own page. Visitors can sort titles alphabetically and filter by category and by tier. Those filters combine. An old link to `up-to.html#recommended-books` goes to `books.html`.
+The Reading List is its own page at `books.html`. Visitors can sort titles alphabetically and filter by category and by tier. Those filters combine. An old link to `up-to.html#recommended-books` goes to `books.html`.
 
 ## GitHub Pages
 

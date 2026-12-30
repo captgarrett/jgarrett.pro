@@ -486,8 +486,8 @@ function renderBooks(books) {
     $("#filters").classList.add("hidden");
     showEmpty(
       grid,
-      "No books listed yet",
-      "Recommended books will appear here once they are added."
+      "No titles on the reading list yet",
+      "Titles will appear here once they are added."
     );
     return;
   }
@@ -533,8 +533,8 @@ function renderBooks(books) {
     const bookTier = String(book.tier || "").toUpperCase();
     if (TIERS.includes(bookTier)) {
       const badge = document.createElement("span");
-      badge.className = `tier-badge tier-${bookTier}`;
-      badge.textContent = bookTier;
+      badge.className = `tag tier-badge tier-${bookTier}`;
+      badge.textContent = `${bookTier} Tier`;
       meta.append(badge);
     }
     const categories = Array.isArray(book.categories) ? book.categories : [];
@@ -730,6 +730,9 @@ async function initBooks() {
     const books = Array.isArray(data.books) ? data.books : [];
     fillSelect($("#category"), uniqueCategories(books), "All categories");
     fillSelect($("#tier"), TIERS, "All tiers");
+    [...$("#tier").options].forEach((option) => {
+      if (option.value) option.textContent = `${option.value} Tier`;
+    });
 
     const rerender = () => renderBooks(books);
     $("#sort").addEventListener("change", rerender);

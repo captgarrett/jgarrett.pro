@@ -596,24 +596,24 @@ main {
 }
 
 .tier-badge {
-  min-width: 1.7rem;
   justify-content: center;
-  padding: 0.12rem 0.45rem;
+  padding: 0.12rem 0.5rem;
   color: #fff;
+  white-space: nowrap;
 }
-
-.tier-S { background: #8a6a12; }
-.tier-A { background: #1f6b45; }
-.tier-B { background: #1c2b4a; }
-.tier-C { background: #3d5a80; }
-.tier-D { background: #7a5a32; }
-.tier-F { background: #7a3030; }
 
 .tag {
   padding: 0.12rem 0.5rem;
   background: var(--mist);
   color: var(--navy);
 }
+
+.tag.tier-S { background: #8a6a12; color: #fff; }
+.tag.tier-A { background: #1f6b45; color: #fff; }
+.tag.tier-B { background: #1c2b4a; color: #fff; }
+.tag.tier-C { background: #3d5a80; color: #fff; }
+.tag.tier-D { background: #7a5a32; color: #fff; }
+.tag.tier-F { background: #7a3030; color: #fff; }
 
 .empty-state {
   padding: 2rem 1.4rem;
