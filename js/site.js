@@ -910,6 +910,7 @@ async function initBooks() {
     document.querySelectorAll("#list-switch [role='tab']").forEach((tab) => {
       tab.addEventListener("click", () => showList(tab.dataset.list, true));
       tab.addEventListener("keydown", (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
         if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
         event.preventDefault();
         const nextList =
