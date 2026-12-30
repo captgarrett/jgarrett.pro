@@ -12,6 +12,99 @@ function isNonEmpty(value) {
   return typeof value === "string" && value.trim() !== "";
 }
 
+function stringList(value) {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item) => (typeof item === "string" ? item.trim() : ""))
+    .filter(Boolean);
+}
+
+const MERMAID_SRC =
+  "https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.esm.min.mjs";
+let mermaidPromise = null;
+
+function loadMermaid() {
+  if (!mermaidPromise) {
+    mermaidPromise = import(MERMAID_SRC)
+      .then((module) => {
+        const mermaid = module.default;
+        mermaid.initialize({
+          startOnLoad: false,
+          securityLevel: "strict",
+          theme: "base",
+          themeVariables: {
+            background: "#f4f5f7",
+            primaryColor: "#ffffff",
+            primaryTextColor: "#1c2b4a",
+            primaryBorderColor: "#1c2b4a",
+            secondaryColor: "#fff4ec",
+            secondaryTextColor: "#1c2b4a",
+            secondaryBorderColor: "#e36b1e",
+            tertiaryColor: "#f4f5f7",
+            tertiaryTextColor: "#1c2b4a",
+            tertiaryBorderColor: "#1c2b4a",
+            lineColor: "#e36b1e",
+            textColor: "#1c2b4a",
+            mainBkg: "#ffffff",
+            nodeBorder: "#1c2b4a",
+            clusterBkg: "#ffffff",
+            clusterBorder: "#1c2b4a",
+            titleColor: "#1c2b4a",
+            edgeLabelBackground: "#f4f5f7",
+            fontFamily: 'Georgia, "Times New Roman", serif',
+          },
+          flowchart: {
+            htmlLabels: false,
+            curve: "basis",
+            padding: 12,
+          },
+        });
+        return mermaid;
+      })
+      .catch((error) => {
+        mermaidPromise = null;
+        throw error;
+      });
+  }
+  return mermaidPromise;
+}
+
+function showDiagramSource(panel, source) {
+  panel.replaceChildren();
+  const fallback = document.createElement("pre");
+  fallback.className = "project-diagram-source";
+  fallback.textContent = source;
+  panel.append(fallback);
+}
+
+async function renderProjectDiagram(panel, source, diagramId) {
+  if (panel.dataset.rendered === "true") return;
+  panel.replaceChildren();
+  const status = document.createElement("p");
+  status.className = "project-diagram-status";
+  status.textContent = "Loading diagram…";
+  panel.append(status);
+
+  try {
+    const mermaid = await loadMermaid();
+    const { svg } = await mermaid.render(diagramId, source);
+    panel.replaceChildren();
+    const figure = document.createElement("div");
+    figure.className = "project-diagram-figure";
+    figure.innerHTML = svg;
+    const rendered = figure.querySelector("svg");
+    const viewBox = rendered?.viewBox?.baseVal;
+    if (viewBox?.width) {
+      rendered.style.setProperty("--diagram-width", `${Math.ceil(viewBox.width)}px`);
+    }
+    panel.append(figure);
+    panel.dataset.rendered = "true";
+  } catch (error) {
+    showDiagramSource(panel, source);
+    panel.dataset.rendered = "true";
+  }
+}
+
 async function loadJson(path) {
   const response = await fetch(path, { cache: "no-store" });
   if (!response.ok) {
@@ -356,9 +449,12 @@ function renderProjectList(listEl, projects, emptyTitle, emptyMessage) {
   }
 
   listEl.replaceChildren();
-  for (const project of projects) {
+  projects.forEach((project, index) => {
     const article = document.createElement("article");
     article.className = "card project";
+
+    const diagram = isNonEmpty(project.diagram) ? project.diagram.trim() : "";
+    if (diagram) article.classList.add("has-diagram");
 
     const top = document.createElement("div");
     top.className = "project-top";
@@ -387,10 +483,35 @@ function renderProjectList(listEl, projects, emptyTitle, emptyMessage) {
       article.append(tag);
     }
 
+    const skills = stringList(project.skills);
+    if (skills.length > 0) {
+      const skillRow = document.createElement("div");
+      skillRow.className = "project-skills";
+      for (const skill of skills) {
+        const chip = document.createElement("span");
+        chip.className = "skill-tag";
+        chip.textContent = skill;
+        skillRow.append(chip);
+      }
+      article.append(skillRow);
+    }
+
     if (isNonEmpty(project.description)) {
       const description = document.createElement("p");
       description.textContent = project.description.trim();
       article.append(description);
+    }
+
+    const details = stringList(project.details);
+    if (details.length > 0) {
+      const list = document.createElement("ul");
+      list.className = "project-details";
+      for (const detail of details) {
+        const item = document.createElement("li");
+        item.textContent = detail;
+        list.append(item);
+      }
+      article.append(list);
     }
 
     if (isNonEmpty(project.link)) {
@@ -403,8 +524,36 @@ function renderProjectList(listEl, projects, emptyTitle, emptyMessage) {
       article.append(link);
     }
 
+    if (diagram) {
+      const panelId = `project-architecture-${index}`;
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "notes-toggle";
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.setAttribute("aria-controls", panelId);
+      toggle.append("Architecture");
+      const chevron = document.createElement("span");
+      chevron.className = "notes-chevron";
+      chevron.setAttribute("aria-hidden", "true");
+      toggle.append(chevron);
+
+      const panel = document.createElement("div");
+      panel.className = "project-diagram";
+      panel.id = panelId;
+      panel.hidden = true;
+
+      toggle.addEventListener("click", async () => {
+        const expanded = toggle.getAttribute("aria-expanded") === "true";
+        toggle.setAttribute("aria-expanded", expanded ? "false" : "true");
+        panel.hidden = expanded;
+        if (!expanded) await renderProjectDiagram(panel, diagram, `project-diagram-${index}`);
+      });
+
+      article.append(toggle, panel);
+    }
+
     listEl.append(article);
-  }
+  });
 }
 
 function projectTagLabel(project) {

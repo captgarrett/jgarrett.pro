@@ -465,6 +465,10 @@ main {
   gap: 1.25rem;
 }
 
+.project-list {
+  align-items: start;
+}
+
 .book-grid {
   align-items: start;
 }
@@ -473,6 +477,11 @@ main {
 .cert,
 .book {
   padding: 1.15rem;
+}
+
+.project {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .project-top {
@@ -496,6 +505,25 @@ main {
   margin-top: 0.7rem;
 }
 
+.project-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.7rem;
+}
+
+.skill-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.45rem;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--navy);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
 .project .project-link {
   display: inline-block;
   margin-top: 0.7rem;
@@ -503,6 +531,55 @@ main {
 
 .project p {
   margin: 0.7rem 0 0;
+}
+
+.project-details {
+  margin: 0.7rem 0 0;
+  padding-left: 1.15rem;
+}
+
+.project-details li {
+  line-height: 1.5;
+}
+
+.project-details li + li {
+  margin-top: 0.28rem;
+}
+
+.project .notes-toggle {
+  margin-top: 0.8rem;
+}
+
+.project-diagram {
+  margin-top: 0.45rem;
+  padding: 0.85rem;
+  max-width: 100%;
+  background: var(--mist);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.project-diagram-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.project-diagram-figure svg {
+  display: block;
+  width: var(--diagram-width, 100%);
+  max-width: none;
+  height: auto;
+}
+
+.project-diagram-source {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--ink);
+  font-family: ui-monospace, "Cascadia Code", "Segoe UI Mono", monospace;
+  font-size: 0.85rem;
+  line-height: 1.45;
 }
 
 .project-link,
@@ -812,6 +889,15 @@ main {
   .book-grid,
   .project-list {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .project.has-diagram {
+    grid-column: 1 / -1;
+  }
+
+  .project-diagram-figure svg {
+    width: 100%;
+    max-width: 100%;
   }
 
   .filters {
