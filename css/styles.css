@@ -491,6 +491,13 @@ main {
 }
 
 .project .tag {
+  display: flex;
+  width: fit-content;
+  margin-top: 0.7rem;
+}
+
+.project .project-link {
+  display: inline-block;
   margin-top: 0.7rem;
 }
 
