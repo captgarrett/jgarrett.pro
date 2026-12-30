@@ -458,6 +458,14 @@ function fillSelect(select, values, allLabel) {
   }
 }
 
+function bookNoteParagraphs(notes) {
+  if (!isNonEmpty(notes)) return [];
+  return notes
+    .split(/\n\s*\n/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
 function bookMatches(book, category, tier) {
   const categories = Array.isArray(book.categories)
     ? book.categories.map((tag) => String(tag).trim())
@@ -555,6 +563,39 @@ function renderBooks(books) {
       link.target = "_blank";
       link.textContent = "Listen on Audible";
       body.append(link);
+    }
+
+    const paragraphs = bookNoteParagraphs(book.notes);
+    if (paragraphs.length > 0) {
+      const notesId = `book-notes-${grid.childElementCount}`;
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "notes-toggle";
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.setAttribute("aria-controls", notesId);
+      toggle.append("My notes");
+      const chevron = document.createElement("span");
+      chevron.className = "notes-chevron";
+      chevron.setAttribute("aria-hidden", "true");
+      toggle.append(chevron);
+
+      const notes = document.createElement("div");
+      notes.className = "book-notes";
+      notes.id = notesId;
+      notes.hidden = true;
+      for (const paragraph of paragraphs) {
+        const text = document.createElement("p");
+        text.textContent = paragraph;
+        notes.append(text);
+      }
+
+      toggle.addEventListener("click", () => {
+        const expanded = toggle.getAttribute("aria-expanded") === "true";
+        toggle.setAttribute("aria-expanded", expanded ? "false" : "true");
+        notes.hidden = expanded;
+      });
+
+      body.append(toggle, notes);
     }
 
     article.append(cover, body);

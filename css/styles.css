@@ -465,6 +465,10 @@ main {
   gap: 1.25rem;
 }
 
+.book-grid {
+  align-items: start;
+}
+
 .project,
 .cert,
 .book {
@@ -614,6 +618,53 @@ main {
 .tag.tier-C { background: #3d5a80; color: #fff; }
 .tag.tier-D { background: #7a5a32; color: #fff; }
 .tag.tier-F { background: #7a3030; color: #fff; }
+
+.book .audible-link {
+  display: block;
+}
+
+.notes-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  color: var(--navy);
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.notes-chevron {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-0.08rem) rotate(45deg);
+}
+
+.notes-toggle[aria-expanded="true"] .notes-chevron {
+  transform: translateY(0.08rem) rotate(-135deg);
+}
+
+.book-notes {
+  margin-top: 0.45rem;
+  padding: 0.7rem 0.8rem;
+  background: var(--mist);
+  color: var(--ink);
+}
+
+.book-notes p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.book-notes p + p {
+  margin-top: 0.55rem;
+}
 
 .empty-state {
   padding: 2rem 1.4rem;
