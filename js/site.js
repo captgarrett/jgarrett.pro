@@ -379,6 +379,14 @@ function renderProjectList(listEl, projects, emptyTitle, emptyMessage) {
 
     article.append(top);
 
+    const tagLabel = projectTagLabel(project);
+    if (tagLabel) {
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = tagLabel;
+      article.append(tag);
+    }
+
     if (isNonEmpty(project.description)) {
       const description = document.createElement("p");
       description.textContent = project.description.trim();
@@ -399,27 +407,25 @@ function renderProjectList(listEl, projects, emptyTitle, emptyMessage) {
   }
 }
 
+function projectTagLabel(project) {
+  const raw = String(project.tag || project.category || "")
+    .trim()
+    .toLowerCase();
+  if (raw === "personal") return "Personal";
+  if (raw === "professional" || raw === "professional-development") {
+    return "Professional";
+  }
+  return "";
+}
+
 function renderProjects(data) {
   const projects = Array.isArray(data.projects) ? data.projects : [];
   const active = projects.filter((project) => project && project.retired !== true);
-  const professional = active.filter(
-    (project) => String(project.category || "").trim() === "professional-development"
-  );
-  const personal = active.filter(
-    (project) => String(project.category || "").trim() === "personal"
-  );
-
   renderProjectList(
-    $("#professional-projects"),
-    professional,
-    "No professional development projects listed",
-    "Professional development projects will appear here once they are added."
-  );
-  renderProjectList(
-    $("#personal-projects-list"),
-    personal,
-    "No personal projects listed",
-    "Personal projects will appear here once they are added."
+    $("#projects"),
+    active,
+    "No projects listed yet",
+    "Projects will appear here once they are added."
   );
 }
 
@@ -452,22 +458,94 @@ function fillSelect(select, values, allLabel) {
   }
 }
 
-function bookMatches(book, category, tier) {
+function bookNoteParagraphs(notes) {
+  if (!isNonEmpty(notes)) return [];
+  return notes
+    .split(/\n\s*\n/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+function bookKeyPoints(book) {
+  if (!Array.isArray(book.keyPoints)) return [];
+  return book.keyPoints
+    .map((point) => (typeof point === "string" ? point.trim() : ""))
+    .filter(Boolean);
+}
+
+function appendBookToggle(id, label, fillPanel) {
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "notes-toggle";
+  toggle.setAttribute("aria-expanded", "false");
+  toggle.setAttribute("aria-controls", id);
+  toggle.append(label);
+  const chevron = document.createElement("span");
+  chevron.className = "notes-chevron";
+  chevron.setAttribute("aria-hidden", "true");
+  toggle.append(chevron);
+
+  const panel = document.createElement("div");
+  panel.className = "book-notes";
+  panel.id = id;
+  panel.hidden = true;
+  fillPanel(panel);
+
+  toggle.addEventListener("click", () => {
+    const expanded = toggle.getAttribute("aria-expanded") === "true";
+    toggle.setAttribute("aria-expanded", expanded ? "false" : "true");
+    panel.hidden = expanded;
+  });
+
+  return { toggle, panel };
+}
+
+function bookList(book) {
+  const list = String(book.list || "").trim().toLowerCase();
+  if (list === "shelf") return "shelf";
+  if (list === "read") return "read";
+  return TIERS.includes(String(book.tier || "").toUpperCase()) ? "read" : "shelf";
+}
+
+function booksOnList(books, list) {
+  return books.filter((book) => bookList(book) === list);
+}
+
+function listFromHash(fallback = "read") {
+  if (location.hash === "#bookshelf") return "shelf";
+  if (location.hash === "#read") return "read";
+  return fallback;
+}
+
+function bookType(book) {
+  const type = String(book.type || "").trim().toLowerCase();
+  return type === "fiction" || type === "nonfiction" ? type : "";
+}
+
+function booksOfType(books, type) {
+  if (!type) return books;
+  return books.filter((book) => bookType(book) === type);
+}
+
+function bookMatches(book, category, tier, list, type) {
   const categories = Array.isArray(book.categories)
     ? book.categories.map((tag) => String(tag).trim())
     : [];
   const categoryOk = !category || categories.includes(category);
-  const tierOk = !tier || String(book.tier || "").toUpperCase() === tier;
-  return categoryOk && tierOk;
+  const tierOk =
+    list !== "read" || !tier || String(book.tier || "").toUpperCase() === tier;
+  const typeOk = !type || bookType(book) === type;
+  return categoryOk && tierOk && typeOk;
 }
 
-function renderBooks(books) {
+function renderBooks(books, list, type) {
   const grid = $("#books");
   const sort = $("#sort").value;
   const category = $("#category").value;
-  const tier = $("#tier").value;
+  const tier = list === "read" ? $("#tier").value : "";
+  const listed = booksOnList(books, list);
 
-  let visible = books.filter((book) => bookMatches(book, category, tier));
+  let visible = listed.filter((book) => bookMatches(book, category, tier, list, type));
   if (sort === "alpha") {
     visible = [...visible].sort((a, b) =>
       String(a.title || "").localeCompare(String(b.title || ""), undefined, {
@@ -477,22 +555,41 @@ function renderBooks(books) {
   }
 
   if (books.length === 0) {
+    $("#list-switch").classList.add("hidden");
+    $("#type-switch").classList.add("hidden");
     $("#filters").classList.add("hidden");
     showEmpty(
       grid,
-      "No books listed yet",
-      "Recommended books will appear here once they are added."
+      "No titles on the reading list yet",
+      "Titles will appear here once they are added."
     );
     return;
   }
 
-  $("#filters").classList.remove("hidden");
+  $("#list-switch").classList.remove("hidden");
+  $("#type-switch").classList.toggle("hidden", listed.length === 0);
+  $("#filters").classList.toggle("hidden", listed.length === 0);
+  $("#filters").classList.toggle("filters-shelf", list === "shelf");
+  $("#tier-filter").classList.toggle("hidden", list !== "read");
+
+  if (listed.length === 0) {
+    showEmpty(
+      grid,
+      list === "shelf" ? "No books on the shelf yet" : "No rated books yet",
+      list === "shelf"
+        ? "Books bought but not read yet will appear here."
+        : "Finished books will appear here once they are rated."
+    );
+    return;
+  }
 
   if (visible.length === 0) {
     showEmpty(
       grid,
       "No matching books",
-      "Try a different category or tier, or clear the filters."
+      list === "shelf"
+        ? "Try a different type or category, or clear the filters."
+        : "Try a different type, category, or tier, or clear the filters."
     );
     return;
   }
@@ -506,6 +603,8 @@ function renderBooks(books) {
     cover.className = "book-cover";
     cover.alt = isNonEmpty(book.title) ? `Cover of ${book.title.trim()}` : "Book cover";
     cover.src = isNonEmpty(book.cover) ? book.cover.trim() : "assets/cover-placeholder.svg";
+    cover.loading = "lazy";
+    cover.decoding = "async";
     cover.addEventListener("error", () => {
       cover.src = "assets/cover-placeholder.svg";
     });
@@ -525,10 +624,10 @@ function renderBooks(books) {
     const meta = document.createElement("div");
     meta.className = "book-meta";
     const bookTier = String(book.tier || "").toUpperCase();
-    if (TIERS.includes(bookTier)) {
+    if (list === "read" && TIERS.includes(bookTier)) {
       const badge = document.createElement("span");
-      badge.className = `tier-badge tier-${bookTier}`;
-      badge.textContent = bookTier;
+      badge.className = `tag tier-badge tier-${bookTier}`;
+      badge.textContent = `${bookTier} Tier`;
       meta.append(badge);
     }
     const categories = Array.isArray(book.categories) ? book.categories : [];
@@ -549,6 +648,64 @@ function renderBooks(books) {
       link.target = "_blank";
       link.textContent = "Listen on Audible";
       body.append(link);
+    }
+
+    const bookIndex = grid.childElementCount;
+    const toggles = document.createElement("div");
+    toggles.className = "book-toggles";
+    const panels = [];
+
+    const paragraphs = bookNoteParagraphs(book.notes);
+    if (paragraphs.length > 0) {
+      const notesToggle = appendBookToggle(
+        `book-notes-${bookIndex}`,
+        "My notes",
+        (panel) => {
+          for (const paragraph of paragraphs) {
+            const text = document.createElement("p");
+            text.textContent = paragraph;
+            panel.append(text);
+          }
+        }
+      );
+      toggles.append(notesToggle.toggle);
+      panels.push(notesToggle.panel);
+    }
+
+    const bookType = String(book.type || "").trim().toLowerCase();
+    const keyPoints = bookKeyPoints(book);
+    if (bookType === "nonfiction" && keyPoints.length > 0) {
+      const pointsToggle = appendBookToggle(
+        `book-points-${bookIndex}`,
+        "Key points",
+        (panel) => {
+          const list = document.createElement("ul");
+          for (const point of keyPoints) {
+            const item = document.createElement("li");
+            item.textContent = point;
+            list.append(item);
+          }
+          panel.append(list);
+        }
+      );
+      toggles.append(pointsToggle.toggle);
+      panels.push(pointsToggle.panel);
+    } else if (bookType === "fiction" && isNonEmpty(book.summary)) {
+      const summaryToggle = appendBookToggle(
+        `book-summary-${bookIndex}`,
+        "Summary",
+        (panel) => {
+          const text = document.createElement("p");
+          text.textContent = book.summary.trim();
+          panel.append(text);
+        }
+      );
+      toggles.append(summaryToggle.toggle);
+      panels.push(summaryToggle.panel);
+    }
+
+    if (toggles.childElementCount > 0) {
+      body.append(toggles, ...panels);
     }
 
     article.append(cover, body);
@@ -722,14 +879,94 @@ async function initBooks() {
   try {
     const data = await loadJson("data/books.json");
     const books = Array.isArray(data.books) ? data.books : [];
-    fillSelect($("#category"), uniqueCategories(books), "All categories");
     fillSelect($("#tier"), TIERS, "All tiers");
+    [...$("#tier").options].forEach((option) => {
+      if (option.value) option.textContent = `${option.value} Tier`;
+    });
 
-    const rerender = () => renderBooks(books);
-    $("#sort").addEventListener("change", rerender);
-    $("#category").addEventListener("change", rerender);
-    $("#tier").addEventListener("change", rerender);
-    rerender();
+    const updateCounts = () => {
+      document.querySelector('[data-count="read"]').textContent = String(
+        booksOnList(books, "read").length
+      );
+      document.querySelector('[data-count="shelf"]').textContent = String(
+        booksOnList(books, "shelf").length
+      );
+    };
+
+    const syncTabs = (list) => {
+      document.querySelectorAll("#list-switch [role='tab']").forEach((tab) => {
+        const selected = tab.dataset.list === list;
+        tab.setAttribute("aria-selected", selected ? "true" : "false");
+        tab.tabIndex = selected ? 0 : -1;
+      });
+    };
+
+    let currentList = listFromHash();
+    let currentType = "";
+
+    const syncType = () => {
+      const listed = booksOnList(books, currentList);
+      document.querySelector('[data-type-count="all"]').textContent = String(listed.length);
+      document.querySelector('[data-type-count="fiction"]').textContent = String(
+        booksOfType(listed, "fiction").length
+      );
+      document.querySelector('[data-type-count="nonfiction"]').textContent = String(
+        booksOfType(listed, "nonfiction").length
+      );
+      document.querySelectorAll("#type-switch button").forEach((button) => {
+        button.setAttribute("aria-pressed", button.dataset.type === currentType ? "true" : "false");
+      });
+    };
+
+    const refreshCategories = () => {
+      const current = booksOfType(booksOnList(books, currentList), currentType);
+      fillSelect($("#category"), uniqueCategories(current), "All categories");
+    };
+
+    const showList = (list, updateHash) => {
+      currentList = list;
+      if (list !== "read") $("#tier").value = "";
+      syncTabs(list);
+      syncType();
+      refreshCategories();
+      if (updateHash) {
+        const hash = list === "shelf" ? "#bookshelf" : "#read";
+        if (location.hash !== hash) history.replaceState(null, "", hash);
+      }
+      renderBooks(books, list, currentType);
+    };
+
+    updateCounts();
+    $("#sort").addEventListener("change", () => renderBooks(books, currentList, currentType));
+    $("#category").addEventListener("change", () => renderBooks(books, currentList, currentType));
+    $("#tier").addEventListener("change", () => renderBooks(books, currentList, currentType));
+    document.querySelectorAll("#type-switch button").forEach((button) => {
+      button.addEventListener("click", () => {
+        currentType = button.dataset.type;
+        syncType();
+        refreshCategories();
+        renderBooks(books, currentList, currentType);
+      });
+    });
+    document.querySelectorAll("#list-switch [role='tab']").forEach((tab) => {
+      tab.addEventListener("click", () => showList(tab.dataset.list, true));
+      tab.addEventListener("keydown", (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        event.preventDefault();
+        const nextList =
+          event.key === "ArrowLeft" || event.key === "Home" ? "read" : "shelf";
+        showList(nextList, true);
+        document.querySelector(`#list-switch [data-list="${nextList}"]`).focus();
+      });
+    });
+    window.addEventListener("hashchange", () => {
+      if (location.hash === "#read" || location.hash === "#bookshelf") {
+        showList(listFromHash(currentList), false);
+      }
+    });
+    syncType();
+    showList(currentList, location.hash === "#read" || location.hash === "#bookshelf");
   } catch (error) {
     showError(grid);
   }
@@ -744,8 +981,6 @@ if (page === "resume") {
     document.fonts.ready.then(tidyHeadlines);
   }
 }
-if (page === "projects") {
-  initProjects();
-  initBooks();
-}
+if (page === "projects") initProjects();
+if (page === "books") initBooks();
 if (page === "certifications") initCertifications();
